@@ -1,87 +1,3 @@
-/* Kop melayang: liquid glass.
-   Kaca buram (blur dan saturasi), cincin cahaya tipis di tepi, kilap yang mengikuti kursor, dan "lensa" kaca yang bergeser
-   ke tautan aktif. Nada kaca (terang atau gelap) menyesuaikan latar yang sedang lewat di bawah kop agar teks tetap terbaca. */
-@property --lg-a {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 255, 255, 0.72);
-}
-@property --lg-b {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 255, 255, 0.56);
-}
-@property --lg-sheet-a {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 255, 255, 0.8);
-}
-@property --lg-sheet-b {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 255, 255, 0.64);
-}
-@property --lg-text {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #16112f;
-}
-@property --lg-dim {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #2b2650;
-}
-@property --lg-lens-a {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 255, 255, 0.96);
-}
-@property --lg-lens-b {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 255, 255, 0.7);
-}
-@property --lg-btn-a {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 255, 255, 0.8);
-}
-@property --lg-btn-b {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 255, 255, 0.44);
-}
-@property --lg-hi {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 255, 255, 0.98);
-}
-@property --lg-lo {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 255, 255, 0.55);
-}
-@property --lg-drop {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(22, 17, 47, 0.3);
-}
-@property --lg-hover {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 255, 255, 0.55);
-}
-@property --lg-warm {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(255, 216, 61, 0.26);
-}
-@property --lg-cool {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: rgba(58, 43, 255, 0.12);
-}
-
 :root {
   color-scheme: light;
   box-sizing: border-box;
@@ -107,6 +23,7 @@ img {
 [hidden]:not([hidden="until-found" i]) {
   display: none !important;
 }
+
 /* Layout: hero berbentuk deretan jendela lengkung gereja dengan kartu hitung mundur ibadah; di bawahnya pita-pita informasi bergantian terang/gelap. Satu aksen kobalt, amber hanya sebagai cahaya jendela. */
 :root {
   --bg: #f2f4f9;
@@ -127,7 +44,6 @@ img {
   --band-line: #2b3360;
   --ok: #0c7a4f;
   --on-ok: #ffffff;
-  --alt1: #ffb938;
   --shadow: 0 18px 40px -22px rgba(16, 22, 51, 0.38);
   --logo-light: block;
   --logo-dark: none;
@@ -166,7 +82,6 @@ img {
     --band-line: #242c54;
     --ok: #4ad59b;
     --on-ok: #06241a;
-    --alt1: #ffb25a;
     --shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.75);
     --logo-light: none;
     --logo-dark: block;
@@ -192,7 +107,6 @@ img {
   --band-line: #242c54;
   --ok: #4ad59b;
   --on-ok: #06241a;
-  --alt1: #ffb25a;
   --shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.75);
   --logo-light: none;
   --logo-dark: block;
@@ -254,7 +168,7 @@ button {
   border-radius: 6px;
 }
 .band :focus-visible {
-  outline-color: var(--);
+  outline-color: var(--glow);
 }
 .mono {
   font-family: var(--font-mono);
@@ -2538,12 +2452,12 @@ h2 {
 @property --lg-a {
   syntax: "<color>";
   inherits: true;
-  initial-value: rgba(255, 255, 255, 0.72);
+  initial-value: rgba(255, 255, 255, 0.6);
 }
 @property --lg-b {
   syntax: "<color>";
   inherits: true;
-  initial-value: rgba(255, 255, 255, 0.56);
+  initial-value: rgba(255, 255, 255, 0.46);
 }
 @property --lg-sheet-a {
   syntax: "<color>";
@@ -2563,7 +2477,7 @@ h2 {
 @property --lg-dim {
   syntax: "<color>";
   inherits: true;
-  initial-value: #2b2650;
+  initial-value: #1d1840;
 }
 @property --lg-lens-a {
   syntax: "<color>";
@@ -2608,20 +2522,20 @@ h2 {
 @property --lg-warm {
   syntax: "<color>";
   inherits: true;
-  initial-value: rgba(255, 216, 61, 0.26);
+  initial-value: rgba(255, 216, 61, 0);
 }
 @property --lg-cool {
   syntax: "<color>";
   inherits: true;
-  initial-value: rgba(58, 43, 255, 0.12);
+  initial-value: rgba(58, 43, 255, 0);
 }
 :root {
-  --lg-a: rgba(255, 255, 255, 0.72);
-  --lg-b: rgba(255, 255, 255, 0.56);
+  --lg-a: rgba(255, 255, 255, 0.6);
+  --lg-b: rgba(255, 255, 255, 0.46);
   --lg-sheet-a: rgba(255, 255, 255, 0.8);
   --lg-sheet-b: rgba(255, 255, 255, 0.64);
   --lg-text: #16112f;
-  --lg-dim: #2b2650;
+  --lg-dim: #1d1840;
   --lg-lens-a: rgba(255, 255, 255, 0.96);
   --lg-lens-b: rgba(255, 255, 255, 0.7);
   --lg-btn-a: rgba(255, 255, 255, 0.8);
@@ -2630,16 +2544,17 @@ h2 {
   --lg-lo: rgba(255, 255, 255, 0.55);
   --lg-drop: rgba(22, 17, 47, 0.3);
   --lg-hover: rgba(255, 255, 255, 0.55);
-  --lg-warm: rgba(255, 216, 61, 0.26);
-  --lg-cool: rgba(58, 43, 255, 0.12);
-  --lg-glare: 0.55;
-  --lg-sheen: 0.3;
-  --lg-glow: 0.16;
+  --lg-warm: rgba(255, 216, 61, 0);
+  --lg-cool: rgba(58, 43, 255, 0);
+  --lg-glare: 0.4;
+  --lg-sheen: 0;
+  --lg-glow: 0.06;
+  --lg-edge: rgba(22, 17, 47, 0.2);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --lg-a: rgba(30, 24, 86, 0.83);
-    --lg-b: rgba(20, 16, 58, 0.85);
+    --lg-a: rgba(30, 24, 86, 0.78);
+    --lg-b: rgba(20, 16, 58, 0.82);
     --lg-sheet-a: rgba(56, 47, 132, 0.8);
     --lg-sheet-b: rgba(28, 22, 76, 0.8);
     --lg-text: #f3f0ff;
@@ -2652,16 +2567,17 @@ h2 {
     --lg-lo: rgba(255, 255, 255, 0.2);
     --lg-drop: rgba(0, 0, 0, 0.6);
     --lg-hover: rgba(255, 255, 255, 0.12);
-    --lg-warm: rgba(255, 224, 102, 0.1);
-    --lg-cool: rgba(167, 156, 255, 0.22);
-    --lg-glare: 0.2;
-    --lg-sheen: 0.06;
-    --lg-glow: 0.05;
+    --lg-warm: rgba(255, 224, 102, 0);
+    --lg-cool: rgba(167, 156, 255, 0);
+    --lg-glare: 0.16;
+    --lg-sheen: 0;
+    --lg-glow: 0.03;
+    --lg-edge: rgba(0, 0, 0, 0.55);
   }
 }
 :root[data-theme="dark"] {
-  --lg-a: rgba(30, 24, 86, 0.83);
-  --lg-b: rgba(20, 16, 58, 0.85);
+  --lg-a: rgba(30, 24, 86, 0.78);
+  --lg-b: rgba(20, 16, 58, 0.82);
   --lg-sheet-a: rgba(56, 47, 132, 0.8);
   --lg-sheet-b: rgba(28, 22, 76, 0.8);
   --lg-text: #f3f0ff;
@@ -2674,16 +2590,17 @@ h2 {
   --lg-lo: rgba(255, 255, 255, 0.2);
   --lg-drop: rgba(0, 0, 0, 0.6);
   --lg-hover: rgba(255, 255, 255, 0.12);
-  --lg-warm: rgba(255, 224, 102, 0.1);
-  --lg-cool: rgba(167, 156, 255, 0.22);
-  --lg-glare: 0.2;
-  --lg-sheen: 0.06;
-  --lg-glow: 0.05;
+  --lg-warm: rgba(255, 224, 102, 0);
+  --lg-cool: rgba(167, 156, 255, 0);
+  --lg-glare: 0.16;
+  --lg-sheen: 0;
+  --lg-glow: 0.03;
+  --lg-edge: rgba(0, 0, 0, 0.55);
 }
 /* Nada kaca mengikuti latar di bawah kop (diatur skrip): gelap di atas latar gelap, terang di atas latar terang, apa pun temanya */
 .site-header[data-tone="dark"] {
-  --lg-a: rgba(30, 24, 86, 0.83);
-  --lg-b: rgba(20, 16, 58, 0.85);
+  --lg-a: rgba(30, 24, 86, 0.78);
+  --lg-b: rgba(20, 16, 58, 0.82);
   --lg-sheet-a: rgba(56, 47, 132, 0.8);
   --lg-sheet-b: rgba(28, 22, 76, 0.8);
   --lg-text: #f3f0ff;
@@ -2696,21 +2613,22 @@ h2 {
   --lg-lo: rgba(255, 255, 255, 0.2);
   --lg-drop: rgba(0, 0, 0, 0.6);
   --lg-hover: rgba(255, 255, 255, 0.12);
-  --lg-warm: rgba(255, 224, 102, 0.1);
-  --lg-cool: rgba(167, 156, 255, 0.22);
-  --lg-glare: 0.2;
-  --lg-sheen: 0.06;
-  --lg-glow: 0.05;
+  --lg-warm: rgba(255, 224, 102, 0);
+  --lg-cool: rgba(167, 156, 255, 0);
+  --lg-glare: 0.16;
+  --lg-sheen: 0;
+  --lg-glow: 0.03;
+  --lg-edge: rgba(0, 0, 0, 0.55);
   --logo-light: none;
   --logo-dark: block;
 }
 .site-header[data-tone="light"] {
-  --lg-a: rgba(255, 255, 255, 0.72);
-  --lg-b: rgba(255, 255, 255, 0.56);
+  --lg-a: rgba(255, 255, 255, 0.6);
+  --lg-b: rgba(255, 255, 255, 0.46);
   --lg-sheet-a: rgba(255, 255, 255, 0.8);
   --lg-sheet-b: rgba(255, 255, 255, 0.64);
   --lg-text: #16112f;
-  --lg-dim: #2b2650;
+  --lg-dim: #1d1840;
   --lg-lens-a: rgba(255, 255, 255, 0.96);
   --lg-lens-b: rgba(255, 255, 255, 0.7);
   --lg-btn-a: rgba(255, 255, 255, 0.8);
@@ -2719,11 +2637,12 @@ h2 {
   --lg-lo: rgba(255, 255, 255, 0.55);
   --lg-drop: rgba(22, 17, 47, 0.3);
   --lg-hover: rgba(255, 255, 255, 0.55);
-  --lg-warm: rgba(255, 216, 61, 0.26);
-  --lg-cool: rgba(58, 43, 255, 0.12);
-  --lg-glare: 0.55;
-  --lg-sheen: 0.3;
-  --lg-glow: 0.16;
+  --lg-warm: rgba(255, 216, 61, 0);
+  --lg-cool: rgba(58, 43, 255, 0);
+  --lg-glare: 0.4;
+  --lg-sheen: 0;
+  --lg-glow: 0.06;
+  --lg-edge: rgba(22, 17, 47, 0.2);
   --logo-light: block;
   --logo-dark: none;
 }
@@ -2774,16 +2693,16 @@ h2 {
     radial-gradient(70% 140% at 8% -30%, var(--lg-warm), transparent 62%),
     radial-gradient(60% 140% at 96% 130%, var(--lg-cool), transparent 62%),
     linear-gradient(180deg, var(--lg-a), var(--lg-b));
-  -webkit-backdrop-filter: blur(18px) saturate(1.8);
-  backdrop-filter: blur(18px) saturate(1.8);
+  -webkit-backdrop-filter: blur(4px) saturate(1.8);
+  backdrop-filter: blur(4px) saturate(1.8);
   box-shadow:
-    0 14px 32px -14px var(--lg-drop),
-    0 3px 8px -3px var(--lg-drop),
-    inset 0 1px 0 var(--lg-hi),
+    0 0 0 0.5px var(--lg-edge),
+    0 12px 28px -16px var(--lg-drop),
+    inset 0 1.5px 0 var(--lg-hi),
     inset 0 -1px 0 var(--lg-lo),
     inset 0 0 20px rgba(255, 255, 255, var(--lg-glow));
 }
-/* Cincin cahaya: terang di sudut kiri atas dan kanan bawah, seperti tepi kaca yang memantulkan cahaya */
+/* Tepi kaca: cincin cahaya tipis ditambah dispersi warna (magenta di kiri, cyan di kanan, kuning di atas, ungu di bawah) seperti pembiasan di pinggir kaca */
 .header-inner::before,
 .mobile-nav::before {
   content: "";
@@ -2791,22 +2710,16 @@ h2 {
   inset: 0;
   z-index: 0;
   border-radius: inherit;
-  padding: 1.5px;
   pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    var(--lg-hi) 0%,
-    rgba(255, 255, 255, 0) 30%,
-    rgba(255, 255, 255, 0) 64%,
-    var(--lg-lo) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
+  box-shadow:
+    inset 4px 0 7px -3px rgba(255, 64, 150, 0.5),
+    inset -4px 0 7px -3px rgba(40, 200, 255, 0.5),
+    inset 0 4px 7px -3px rgba(255, 214, 60, 0.45),
+    inset 0 -4px 7px -3px rgba(130, 96, 255, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.header-inner::before {
+  mix-blend-mode: normal;
 }
 /* Kilap: sorot tipis di tepi atas yang mengikuti kursor (posisi awal di dekat logo), tidak sampai ke teks */
 .header-inner::after {
@@ -2818,14 +2731,25 @@ h2 {
   pointer-events: none;
   background:
     radial-gradient(
-      150px 30px at var(--mx, 12%) -6px,
+      150px 30px at var(--mx, 40%) -6px,
       rgba(255, 255, 255, var(--lg-glare)),
       rgba(255, 255, 255, 0) 100%
     ),
+    radial-gradient(
+      46px 26px at 5% 0,
+      rgba(255, 255, 255, 0.95),
+      rgba(255, 255, 255, 0) 72%
+    ),
+    radial-gradient(
+      70px 22px at 95% 100%,
+      rgba(255, 255, 255, 0.75),
+      rgba(255, 255, 255, 0) 72%
+    ),
     linear-gradient(
-      104deg,
-      rgba(255, 255, 255, var(--lg-sheen)) 0%,
-      rgba(255, 255, 255, 0) 30%
+      118deg,
+      rgba(255, 255, 255, 0) 24%,
+      rgba(255, 255, 255, 0.12) 30%,
+      rgba(255, 255, 255, 0) 38%
     );
   opacity: var(--glare, 0.8);
   transition: opacity 0.3s ease;
@@ -2894,8 +2818,9 @@ h2 {
   border-radius: 999px;
   background: linear-gradient(180deg, var(--lg-lens-a), var(--lg-lens-b));
   box-shadow:
+    0 0 0 0.5px var(--lg-edge),
     0 6px 14px -6px var(--lg-drop),
-    inset 0 1px 0 var(--lg-hi),
+    inset 0 1.5px 0 var(--lg-hi),
     inset 0 -1px 0 var(--lg-lo),
     inset 0 0 12px rgba(255, 255, 255, calc(var(--lg-glow) * 1.6));
   transition:
@@ -2991,8 +2916,8 @@ h2 {
     radial-gradient(60% 40% at 6% 0%, var(--lg-warm), transparent 70%),
     radial-gradient(60% 40% at 100% 100%, var(--lg-cool), transparent 70%),
     linear-gradient(180deg, var(--lg-sheet-a), var(--lg-sheet-b));
-  -webkit-backdrop-filter: blur(26px) saturate(1.8);
-  backdrop-filter: blur(26px) saturate(1.8);
+  -webkit-backdrop-filter: blur(7px) saturate(1.8);
+  backdrop-filter: blur(7px) saturate(1.8);
   box-shadow:
     0 24px 48px -18px var(--lg-drop),
     0 4px 12px -4px var(--lg-drop),
@@ -3000,6 +2925,8 @@ h2 {
     inset 0 -1px 0 var(--lg-lo),
     inset 0 0 24px rgba(255, 255, 255, var(--lg-glow));
   transform-origin: 85% 0;
+  outline: 0.5px solid var(--lg-edge);
+  outline-offset: 0;
 }
 .mobile-nav:not([hidden]) {
   animation: lgSheet 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.12) both;
@@ -3050,6 +2977,11 @@ h2 {
   .brand-text {
     display: none;
   }
+}
+/* Efek lensa: kaca membiaskan isi di belakang tepinya (filter SVG pada backdrop, hanya di peramban Chromium) */
+html.lg-refract .header-inner {
+  -webkit-backdrop-filter: url(#lgLens) blur(2px) saturate(1.8);
+  backdrop-filter: url(#lgLens) blur(2px) saturate(1.8);
 }
 /* Peramban tanpa blur: kaca dibuat hampir padat agar tetap terbaca. Pengguna yang meminta transparansi dikurangi mendapat kop padat. */
 @supports not (
@@ -3906,7 +3838,7 @@ h1 span {
   color: inherit;
   background: linear-gradient(
     transparent 58%,
-    var(--alt1) 58% 92%,
+    var(--glow) 58% 92%,
     transparent 92%
   );
   padding-inline: 0.1em;
@@ -4392,6 +4324,7 @@ h1 span {
   width: 84px;
   height: 84px;
 }
+
 /* Kop: dengan delapan tautan, tombol "Pertama kali?" hanya muncul pada layar sangat lebar, dan kop sedikit melebar di sana */
 .header-actions .desk-only {
   white-space: nowrap;
@@ -4981,6 +4914,185 @@ h1 span {
   }
 }
 
+/* ===== Highlight ===== */
+/* Kop: sembilan tautan butuh lebar sekitar 1140px; di bawahnya menu memakai tombol seperti di ponsel */
+@media (min-width: 1040px) and (max-width: 1139px) {
+  .nav {
+    display: none;
+  }
+  .menu-btn {
+    display: grid !important;
+  }
+  .mobile-nav:not([hidden]) {
+    display: block !important;
+  }
+}
+.hl-grid {
+  display: grid;
+  gap: 36px 48px;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .hl-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+.hl-stage {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+/* Bingkai: tinggi gambar tidak melebihi --hmax, lebar mengikuti rasio (--r = lebar / tinggi) */
+.hl-frame {
+  --r: 0.8;
+  --hmax: 560px;
+  position: relative;
+  width: min(100%, calc(var(--hmax) * var(--r) + 20px));
+  padding: 10px;
+  background: #fff;
+  border: 2px solid var(--glow);
+  border-radius: 22px;
+  box-shadow: 8px 8px 0 var(--glow);
+}
+@media (max-width: 560px) {
+  .hl-frame {
+    --hmax: 480px;
+    box-shadow: 6px 6px 0 var(--glow);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hl-frame {
+    transition: width 0.3s ease;
+  }
+}
+.hl-frame::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -16px;
+  left: 50%;
+  width: 110px;
+  height: 30px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: var(--coral);
+  border: 2px solid var(--sticker-ink);
+  opacity: 0.96;
+}
+.hl-pic {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--r);
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--tint);
+}
+.hl-pic img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hl-ph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  color: var(--ink);
+  border: 2px dashed var(--bd);
+  border-radius: 12px;
+}
+.hl-ph svg {
+  width: 34%;
+  max-width: 96px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hl-ph b {
+  font-weight: 800;
+}
+.hl-size {
+  color: var(--band-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-align: center;
+}
+.hl-side {
+  display: grid;
+  gap: 26px;
+  align-content: center;
+  min-width: 0;
+}
+.hl-text {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.hl-text h3 {
+  font: 800 clamp(1.5rem, 4.6vw, 2.3rem)/1.1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.hl-text p {
+  color: var(--band-muted);
+  font-size: var(--fs-lg);
+  max-width: 46ch;
+}
+.hl-ctrl {
+  display: grid;
+  gap: 12px;
+}
+.hl-label {
+  font-weight: 800;
+  font-size: var(--fs-sm);
+  color: var(--band-muted);
+}
+.hl-hint {
+  margin: 0;
+  color: var(--band-muted);
+}
+.hl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hl-actions .btn {
+  max-width: 100%;
+  text-align: center;
+  box-shadow: 3px 3px 0 var(--coral);
+}
+.hl-actions .btn:hover {
+  box-shadow: 4px 4px 0 var(--coral);
+}
+.hl-actions .btn:active {
+  box-shadow: 0 0 0 var(--coral);
+}
+.hl-actions .btn[disabled] {
+  box-shadow: none;
+}
+#hlRatios .chip {
+  box-shadow: 2px 2px 0 var(--coral);
+}
+#hlRatios .chip:hover {
+  box-shadow: 3px 3px 0 var(--coral);
+}
+/* Di dalam bagian gelap (band), teks bawaan terang: catatan dan pilihan rasio punya latar terang sendiri */
+.give-sample {
+  color: var(--ink);
+}
+#hlRatios .chip:not([aria-pressed="true"]) {
+  color: var(--ink);
+}
+
 /* Pop up informasi (tampil setiap kali situs dibuka) */
 .popup {
   padding: 0;
@@ -5025,7 +5137,7 @@ h1 span {
   font-size: clamp(1.3rem, 5.4vw, 1.7rem);
 }
 .pop-head p {
-  color: var(--);
+  color: var(--muted);
 }
 .pop-list {
   display: grid;
@@ -5043,7 +5155,7 @@ h1 span {
   font: 800 1rem/1.35 var(--font-body);
 }
 .pop-item p {
-  color: var(--);
+  color: var(--muted);
   font-size: var(--fs-sm);
 }
 .pop-foot {

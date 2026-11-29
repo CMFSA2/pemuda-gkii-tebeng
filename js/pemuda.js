@@ -3131,6 +3131,7 @@
     });
   }
   function initSite() {
+    initGlassNav();
     renderCollage();
     renderBurst();
     renderTape();
@@ -3182,6 +3183,16 @@
       nav = $(".nav"),
       lens = $(".nav-lens");
     if (!header || !pill) return;
+    /* Filter SVG pada backdrop hanya andal di Chromium; peramban lain tetap memakai kaca biasa */
+    var uad = navigator.userAgentData;
+    if (
+      uad
+        ? uad.brands.some(function (x) {
+            return /Chromium/.test(x.brand);
+          })
+        : !!window.chrome
+    )
+      document.documentElement.classList.add("lg-refract");
 
     /* Lensa: bergeser ke tautan yang sedang aktif */
     var placed = false;

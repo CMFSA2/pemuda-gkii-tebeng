@@ -1,3 +1,87 @@
+/* Kop melayang: liquid glass.
+   Kaca buram (blur dan saturasi), cincin cahaya tipis di tepi, kilap yang mengikuti kursor, dan "lensa" kaca yang bergeser
+   ke tautan aktif. Nada kaca (terang atau gelap) menyesuaikan latar yang sedang lewat di bawah kop agar teks tetap terbaca. */
+@property --lg-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.72);
+}
+@property --lg-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.56);
+}
+@property --lg-sheet-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.8);
+}
+@property --lg-sheet-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.64);
+}
+@property --lg-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #16112f;
+}
+@property --lg-dim {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2b2650;
+}
+@property --lg-lens-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.96);
+}
+@property --lg-lens-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.7);
+}
+@property --lg-btn-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.8);
+}
+@property --lg-btn-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.44);
+}
+@property --lg-hi {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.98);
+}
+@property --lg-lo {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.55);
+}
+@property --lg-drop {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(22, 17, 47, 0.3);
+}
+@property --lg-hover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.55);
+}
+@property --lg-warm {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 216, 61, 0.26);
+}
+@property --lg-cool {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(58, 43, 255, 0.12);
+}
+
 :root {
   color-scheme: light;
   box-sizing: border-box;
@@ -2448,19 +2532,233 @@ h2 {
   letter-spacing: 0;
 }
 
-/* Kop melayang berbentuk pil */
+/* Kop melayang: liquid glass.
+   Kaca buram (blur dan saturasi), cincin cahaya tipis di tepi, kilap yang mengikuti kursor, dan "lensa" kaca yang bergeser
+   ke tautan aktif. Nada kaca (terang atau gelap) menyesuaikan latar yang sedang lewat di bawah kop agar teks tetap terbaca. */
+@property --lg-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.72);
+}
+@property --lg-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.56);
+}
+@property --lg-sheet-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.8);
+}
+@property --lg-sheet-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.64);
+}
+@property --lg-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #16112f;
+}
+@property --lg-dim {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2b2650;
+}
+@property --lg-lens-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.96);
+}
+@property --lg-lens-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.7);
+}
+@property --lg-btn-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.8);
+}
+@property --lg-btn-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.44);
+}
+@property --lg-hi {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.98);
+}
+@property --lg-lo {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.55);
+}
+@property --lg-drop {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(22, 17, 47, 0.3);
+}
+@property --lg-hover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.55);
+}
+@property --lg-warm {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 216, 61, 0.26);
+}
+@property --lg-cool {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(58, 43, 255, 0.12);
+}
+:root {
+  --lg-a: rgba(255, 255, 255, 0.72);
+  --lg-b: rgba(255, 255, 255, 0.56);
+  --lg-sheet-a: rgba(255, 255, 255, 0.8);
+  --lg-sheet-b: rgba(255, 255, 255, 0.64);
+  --lg-text: #16112f;
+  --lg-dim: #2b2650;
+  --lg-lens-a: rgba(255, 255, 255, 0.96);
+  --lg-lens-b: rgba(255, 255, 255, 0.7);
+  --lg-btn-a: rgba(255, 255, 255, 0.8);
+  --lg-btn-b: rgba(255, 255, 255, 0.44);
+  --lg-hi: rgba(255, 255, 255, 0.98);
+  --lg-lo: rgba(255, 255, 255, 0.55);
+  --lg-drop: rgba(22, 17, 47, 0.3);
+  --lg-hover: rgba(255, 255, 255, 0.55);
+  --lg-warm: rgba(255, 216, 61, 0.26);
+  --lg-cool: rgba(58, 43, 255, 0.12);
+  --lg-glare: 0.55;
+  --lg-sheen: 0.3;
+  --lg-glow: 0.16;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lg-a: rgba(30, 24, 86, 0.83);
+    --lg-b: rgba(20, 16, 58, 0.85);
+    --lg-sheet-a: rgba(56, 47, 132, 0.8);
+    --lg-sheet-b: rgba(28, 22, 76, 0.8);
+    --lg-text: #f3f0ff;
+    --lg-dim: #e6e2fb;
+    --lg-lens-a: rgba(255, 255, 255, 0.17);
+    --lg-lens-b: rgba(255, 255, 255, 0.07);
+    --lg-btn-a: rgba(255, 255, 255, 0.24);
+    --lg-btn-b: rgba(255, 255, 255, 0.08);
+    --lg-hi: rgba(255, 255, 255, 0.62);
+    --lg-lo: rgba(255, 255, 255, 0.2);
+    --lg-drop: rgba(0, 0, 0, 0.6);
+    --lg-hover: rgba(255, 255, 255, 0.12);
+    --lg-warm: rgba(255, 224, 102, 0.1);
+    --lg-cool: rgba(167, 156, 255, 0.22);
+    --lg-glare: 0.2;
+    --lg-sheen: 0.06;
+    --lg-glow: 0.05;
+  }
+}
+:root[data-theme="dark"] {
+  --lg-a: rgba(30, 24, 86, 0.83);
+  --lg-b: rgba(20, 16, 58, 0.85);
+  --lg-sheet-a: rgba(56, 47, 132, 0.8);
+  --lg-sheet-b: rgba(28, 22, 76, 0.8);
+  --lg-text: #f3f0ff;
+  --lg-dim: #e6e2fb;
+  --lg-lens-a: rgba(255, 255, 255, 0.17);
+  --lg-lens-b: rgba(255, 255, 255, 0.07);
+  --lg-btn-a: rgba(255, 255, 255, 0.24);
+  --lg-btn-b: rgba(255, 255, 255, 0.08);
+  --lg-hi: rgba(255, 255, 255, 0.62);
+  --lg-lo: rgba(255, 255, 255, 0.2);
+  --lg-drop: rgba(0, 0, 0, 0.6);
+  --lg-hover: rgba(255, 255, 255, 0.12);
+  --lg-warm: rgba(255, 224, 102, 0.1);
+  --lg-cool: rgba(167, 156, 255, 0.22);
+  --lg-glare: 0.2;
+  --lg-sheen: 0.06;
+  --lg-glow: 0.05;
+}
+/* Nada kaca mengikuti latar di bawah kop (diatur skrip): gelap di atas latar gelap, terang di atas latar terang, apa pun temanya */
+.site-header[data-tone="dark"] {
+  --lg-a: rgba(30, 24, 86, 0.83);
+  --lg-b: rgba(20, 16, 58, 0.85);
+  --lg-sheet-a: rgba(56, 47, 132, 0.8);
+  --lg-sheet-b: rgba(28, 22, 76, 0.8);
+  --lg-text: #f3f0ff;
+  --lg-dim: #e6e2fb;
+  --lg-lens-a: rgba(255, 255, 255, 0.17);
+  --lg-lens-b: rgba(255, 255, 255, 0.07);
+  --lg-btn-a: rgba(255, 255, 255, 0.24);
+  --lg-btn-b: rgba(255, 255, 255, 0.08);
+  --lg-hi: rgba(255, 255, 255, 0.62);
+  --lg-lo: rgba(255, 255, 255, 0.2);
+  --lg-drop: rgba(0, 0, 0, 0.6);
+  --lg-hover: rgba(255, 255, 255, 0.12);
+  --lg-warm: rgba(255, 224, 102, 0.1);
+  --lg-cool: rgba(167, 156, 255, 0.22);
+  --lg-glare: 0.2;
+  --lg-sheen: 0.06;
+  --lg-glow: 0.05;
+  --logo-light: none;
+  --logo-dark: block;
+}
+.site-header[data-tone="light"] {
+  --lg-a: rgba(255, 255, 255, 0.72);
+  --lg-b: rgba(255, 255, 255, 0.56);
+  --lg-sheet-a: rgba(255, 255, 255, 0.8);
+  --lg-sheet-b: rgba(255, 255, 255, 0.64);
+  --lg-text: #16112f;
+  --lg-dim: #2b2650;
+  --lg-lens-a: rgba(255, 255, 255, 0.96);
+  --lg-lens-b: rgba(255, 255, 255, 0.7);
+  --lg-btn-a: rgba(255, 255, 255, 0.8);
+  --lg-btn-b: rgba(255, 255, 255, 0.44);
+  --lg-hi: rgba(255, 255, 255, 0.98);
+  --lg-lo: rgba(255, 255, 255, 0.55);
+  --lg-drop: rgba(22, 17, 47, 0.3);
+  --lg-hover: rgba(255, 255, 255, 0.55);
+  --lg-warm: rgba(255, 216, 61, 0.26);
+  --lg-cool: rgba(58, 43, 255, 0.12);
+  --lg-glare: 0.55;
+  --lg-sheen: 0.3;
+  --lg-glow: 0.16;
+  --logo-light: block;
+  --logo-dark: none;
+}
+
 .site-header {
   background: transparent;
   border-bottom: 0;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   pointer-events: none;
+  color: var(--lg-text);
+  transition:
+    --lg-a 0.35s ease,
+    --lg-b 0.35s ease,
+    --lg-sheet-a 0.35s ease,
+    --lg-sheet-b 0.35s ease,
+    --lg-text 0.35s ease,
+    --lg-dim 0.35s ease,
+    --lg-lens-a 0.35s ease,
+    --lg-lens-b 0.35s ease,
+    --lg-btn-a 0.35s ease,
+    --lg-btn-b 0.35s ease,
+    --lg-hi 0.35s ease,
+    --lg-lo 0.35s ease,
+    --lg-drop 0.35s ease,
+    --lg-hover 0.35s ease,
+    --lg-warm 0.35s ease,
+    --lg-cool 0.35s ease;
 }
 .header-inner,
 .mobile-nav {
   pointer-events: auto;
 }
 .header-inner {
+  position: relative;
   width: calc(
     100% - max(16px, env(safe-area-inset-left, 0px)) -
       max(16px, env(safe-area-inset-right, 0px))
@@ -2470,10 +2768,74 @@ h2 {
   min-height: 0;
   padding: 6px 8px 6px 12px;
   gap: 10px;
-  background: var(--surface);
-  border: 2px solid var(--bd);
+  border: 0;
   border-radius: 999px;
-  box-shadow: 4px 4px 0 var(--hard);
+  background:
+    radial-gradient(70% 140% at 8% -30%, var(--lg-warm), transparent 62%),
+    radial-gradient(60% 140% at 96% 130%, var(--lg-cool), transparent 62%),
+    linear-gradient(180deg, var(--lg-a), var(--lg-b));
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow:
+    0 14px 32px -14px var(--lg-drop),
+    0 3px 8px -3px var(--lg-drop),
+    inset 0 1px 0 var(--lg-hi),
+    inset 0 -1px 0 var(--lg-lo),
+    inset 0 0 20px rgba(255, 255, 255, var(--lg-glow));
+}
+/* Cincin cahaya: terang di sudut kiri atas dan kanan bawah, seperti tepi kaca yang memantulkan cahaya */
+.header-inner::before,
+.mobile-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    var(--lg-hi) 0%,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0) 64%,
+    var(--lg-lo) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+/* Kilap: sorot tipis di tepi atas yang mengikuti kursor (posisi awal di dekat logo), tidak sampai ke teks */
+.header-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      150px 30px at var(--mx, 12%) -6px,
+      rgba(255, 255, 255, var(--lg-glare)),
+      rgba(255, 255, 255, 0) 100%
+    ),
+    linear-gradient(
+      104deg,
+      rgba(255, 255, 255, var(--lg-sheen)) 0%,
+      rgba(255, 255, 255, 0) 30%
+    );
+  opacity: var(--glare, 0.8);
+  transition: opacity 0.3s ease;
+}
+.header-inner:hover {
+  --glare: 1;
+}
+.header-inner > * {
+  position: relative;
+  z-index: 1;
 }
 .logo {
   height: 46px;
@@ -2484,28 +2846,68 @@ h2 {
 .brand-name {
   font: 900 0.86rem/1.1 var(--font-display);
   letter-spacing: -0.02em;
+  color: var(--lg-text);
 }
 .brand-sub {
   font: 700 0.72rem/1.2 var(--font-body);
-  color: var(--muted);
+  color: var(--lg-dim);
 }
+
+/* Tautan desktop dan lensa kaca di bawah tautan aktif */
 .nav {
+  position: relative;
   gap: 2px;
 }
 .nav a {
+  position: relative;
+  z-index: 1;
   font-weight: 700;
-  padding: 0.42rem 0.8rem;
-  border: 2px solid transparent;
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  color: var(--lg-dim);
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
 }
 .nav a:hover {
-  background: var(--tint);
-  color: var(--ink);
+  background: var(--lg-hover);
+  color: var(--lg-text);
 }
 .nav a[aria-current="true"] {
-  background: var(--glow);
-  color: var(--sticker-ink);
-  border-color: var(--bd);
+  background: transparent;
+  color: var(--lg-text);
+  border-color: transparent;
 }
+.nav:not(.has-lens) a[aria-current="true"] {
+  background: var(--lg-lens-b);
+}
+.nav-lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+  width: var(--lw, 0px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(var(--lx, 0px));
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--lg-lens-a), var(--lg-lens-b));
+  box-shadow:
+    0 6px 14px -6px var(--lg-drop),
+    inset 0 1px 0 var(--lg-hi),
+    inset 0 -1px 0 var(--lg-lo),
+    inset 0 0 12px rgba(255, 255, 255, calc(var(--lg-glow) * 1.6));
+  transition:
+    transform 0.5s cubic-bezier(0.3, 1.4, 0.45, 1),
+    width 0.5s cubic-bezier(0.3, 1.4, 0.45, 1),
+    opacity 0.25s ease;
+}
+.nav.has-lens .nav-lens {
+  opacity: 1;
+}
+
+/* Tombol bulat bergaya poster tetap dipakai di luar kop (mis. tombol tutup jendela pembaca) */
 .icon-btn {
   border: 2px solid var(--bd);
   background: var(--surface);
@@ -2524,31 +2926,194 @@ h2 {
   transform: translate(2px, 2px);
   box-shadow: 0 0 0 var(--hard);
 }
+/* Di kop: tombol bulat dan tombol utama ikut bergaya kaca */
+.site-header .icon-btn {
+  border: 0;
+  color: var(--lg-text);
+  background: linear-gradient(180deg, var(--lg-btn-a), var(--lg-btn-b));
+  box-shadow:
+    0 6px 14px -6px var(--lg-drop),
+    inset 0 1px 0 var(--lg-hi),
+    inset 0 -1px 0 var(--lg-lo),
+    inset 0 0 10px rgba(255, 255, 255, calc(var(--lg-glow) * 1.3));
+  transition:
+    transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1),
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.site-header .icon-btn:hover {
+  background: linear-gradient(180deg, var(--lg-lens-a), var(--lg-lens-b));
+  color: var(--lg-text);
+  transform: translateY(-1px) scale(1.05);
+  box-shadow:
+    0 8px 16px -6px var(--lg-drop),
+    inset 0 1px 0 var(--lg-hi),
+    inset 0 -1px 0 var(--lg-lo),
+    inset 0 0 12px rgba(255, 255, 255, calc(var(--lg-glow) * 1.6));
+}
+.site-header .icon-btn:active {
+  transform: scale(0.92);
+}
+.site-header .btn-primary {
+  border: 0;
+  color: var(--on-accent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 80%, #fff) 0%,
+    var(--accent) 100%
+  );
+  box-shadow:
+    0 8px 16px -8px color-mix(in srgb, var(--accent) 85%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    inset 0 0 14px rgba(255, 255, 255, 0.18);
+  transition:
+    transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1),
+    box-shadow 0.2s ease;
+}
+.site-header .btn-primary:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+.site-header .btn-primary:active {
+  transform: scale(0.96);
+}
+
+/* Menu seluler: lembaran kaca */
 .mobile-nav {
   left: max(16px, env(safe-area-inset-left, 0px));
   right: max(16px, env(safe-area-inset-right, 0px));
   top: calc(100% + 8px);
-  padding: 6px 18px 18px;
-  background: var(--surface);
-  border: 2px solid var(--bd);
-  border-radius: 24px;
-  box-shadow: 5px 5px 0 var(--hard);
+  padding: 8px 10px 12px;
+  border: 0;
+  border-radius: 28px;
+  color: var(--lg-text);
+  background:
+    radial-gradient(60% 40% at 6% 0%, var(--lg-warm), transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, var(--lg-cool), transparent 70%),
+    linear-gradient(180deg, var(--lg-sheet-a), var(--lg-sheet-b));
+  -webkit-backdrop-filter: blur(26px) saturate(1.8);
+  backdrop-filter: blur(26px) saturate(1.8);
+  box-shadow:
+    0 24px 48px -18px var(--lg-drop),
+    0 4px 12px -4px var(--lg-drop),
+    inset 0 1px 0 var(--lg-hi),
+    inset 0 -1px 0 var(--lg-lo),
+    inset 0 0 24px rgba(255, 255, 255, var(--lg-glow));
+  transform-origin: 85% 0;
+}
+.mobile-nav:not([hidden]) {
+  animation: lgSheet 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.12) both;
+}
+@keyframes lgSheet {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .mobile-nav .wrap {
+  position: relative;
+  z-index: 1;
   padding-inline: 0;
+}
+.mobile-nav ul {
+  gap: 2px;
 }
 .mobile-nav a.m-link {
   font: 800 1.02rem/1.2 var(--font-display);
   letter-spacing: -0.02em;
-  border-top: 2px dashed color-mix(in srgb, var(--bd) 28%, transparent);
-  padding: 0.9rem 0;
+  color: var(--lg-text);
+  border-top: 0;
+  border-radius: 18px;
+  padding: 0.85rem 14px;
+  transition: background 0.2s ease;
+}
+.mobile-nav a.m-link:hover {
+  background: var(--lg-hover);
 }
 .mobile-nav a.m-link[aria-current="true"] {
-  color: var(--accent);
+  color: var(--lg-text);
+  background: linear-gradient(180deg, var(--lg-lens-a), var(--lg-lens-b));
+  box-shadow:
+    0 4px 10px -5px var(--lg-drop),
+    inset 0 1px 0 var(--lg-hi),
+    inset 0 -1px 0 var(--lg-lo);
+}
+.mobile-nav .btn {
+  margin: 10px 4px 0;
+  width: calc(100% - 8px);
 }
 @media (max-width: 380px) {
   .brand-text {
     display: none;
+  }
+}
+/* Peramban tanpa blur: kaca dibuat hampir padat agar tetap terbaca. Pengguna yang meminta transparansi dikurangi mendapat kop padat. */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .header-inner {
+    background: linear-gradient(180deg, var(--lg-sheet-a), var(--lg-sheet-b));
+  }
+  .mobile-nav {
+    background: var(--lg-sheet-a);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .header-inner,
+  .mobile-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--bd);
+  }
+  .site-header {
+    --lg-text: var(--ink);
+    --lg-dim: var(--ink);
+  }
+  .header-inner::before,
+  .header-inner::after,
+  .mobile-nav::before {
+    display: none;
+  }
+}
+/* Mode warna paksa (kontras tinggi Windows): gradien kaca dibuang oleh sistem, jadi kop diberi bingkai dan warna sistem */
+@media (forced-colors: active) {
+  .header-inner,
+  .mobile-nav {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .header-inner::before,
+  .header-inner::after,
+  .mobile-nav::before {
+    display: none;
+  }
+  .nav-lens {
+    background: Highlight;
+    box-shadow: none;
+  }
+  .nav a[aria-current="true"] {
+    color: HighlightText;
+  }
+  .nav:not(.has-lens) a[aria-current="true"] {
+    background: Highlight;
+  }
+  .mobile-nav a.m-link[aria-current="true"] {
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: none;
+  }
+  .site-header .icon-btn,
+  .site-header .btn-primary {
+    border: 1px solid ButtonText;
+    box-shadow: none;
   }
 }
 

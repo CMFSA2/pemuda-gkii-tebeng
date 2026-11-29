@@ -2478,6 +2478,7 @@
     el.innerHTML = group + group;
   }
   function initSite() {
+    initGlassNav();
     renderCollage();
     renderBurst();
     renderTape();
@@ -3172,6 +3173,149 @@
     else dlg.setAttribute("open", "");
     document.documentElement.classList.add("modal-open");
     $("#popScroll").scrollTop = 0;
+  }
+
+  /* ===== Kop liquid glass: lensa pada tautan aktif, kilap mengikuti kursor, nada kaca mengikuti latar ===== */
+  function initGlassNav() {
+    var header = $(".site-header"),
+      pill = $(".header-inner"),
+      nav = $(".nav"),
+      lens = $(".nav-lens");
+    if (!header || !pill) return;
+
+    /* Lensa: bergeser ke tautan yang sedang aktif */
+    var placed = false;
+    function place() {
+      if (!nav || !lens) return;
+      var cur = nav.querySelector('a[aria-current="true"]');
+      if (!cur || !nav.offsetWidth) {
+        nav.classList.remove("has-lens");
+        placed = false;
+        return;
+      }
+      if (!placed) lens.style.transition = "none";
+      lens.style.setProperty("--lx", cur.offsetLeft + "px");
+      lens.style.setProperty("--lw", cur.offsetWidth + "px");
+      nav.classList.add("has-lens");
+      if (!placed) {
+        void lens.offsetWidth;
+        lens.style.transition = "";
+        placed = true;
+      }
+    }
+    if (nav && lens) {
+      if ("MutationObserver" in window)
+        new MutationObserver(place).observe(nav, {
+          attributes: true,
+          subtree: true,
+          attributeFilter: ["aria-current"],
+        });
+      if ("ResizeObserver" in window) new ResizeObserver(place).observe(nav);
+      else window.addEventListener("resize", place);
+      if (document.fonts && document.fonts.ready)
+        document.fonts.ready.then(place);
+      place();
+    }
+
+    /* Kilap yang mengikuti kursor (hanya perangkat dengan kursor halus) */
+    if (
+      window.matchMedia &&
+      matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      pill.addEventListener("pointermove", function (e) {
+        pill.style.setProperty(
+          "--mx",
+          Math.round(e.clientX - pill.getBoundingClientRect().left) + "px",
+        );
+      });
+    }
+
+    /* Nada kaca: membaca warna latar yang lewat di bawah kop. Latar gelap membuat kaca gelap dengan teks terang,
+       latar terang membuat kaca terang dengan teks gelap. Ada histeresis agar tidak berkedip di batasnya. */
+    function lum(c) {
+      function f(v) {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      }
+      return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+    }
+    function parse(s) {
+      var m = s.match(/-?\d*\.?\d+(?:e-?\d+)?/g);
+      if (!m || m.length < 3) return null;
+      var v = m.map(Number),
+        k = s.indexOf("color(") === 0 ? 255 : 1;
+      return {
+        c: [v[0] * k, v[1] * k, v[2] * k],
+        a: v.length > 3 ? v[3] : 1,
+      };
+    }
+    function under() {
+      var r = pill.getBoundingClientRect(),
+        y = r.top + r.height / 2,
+        sum = 0,
+        n = 0;
+      [0.08, 0.22, 0.36, 0.5, 0.64, 0.78, 0.92].forEach(function (f) {
+        var els = document.elementsFromPoint(r.left + r.width * f, y);
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          if (header.contains(el)) continue;
+          if (/^(IMG|VIDEO|CANVAS|PICTURE)$/.test(el.tagName)) {
+            sum += 0.4;
+            n++;
+            return;
+          }
+          var cs = getComputedStyle(el),
+            bg = parse(cs.backgroundColor);
+          if (bg && bg.a > 0.6) {
+            sum += lum(bg.c);
+            n++;
+            return;
+          }
+          if (cs.backgroundImage !== "none") {
+            sum += 0.4;
+            n++;
+            return;
+          }
+        }
+      });
+      return n ? sum / n : null;
+    }
+    var tone = null,
+      timer = 0;
+    function update() {
+      timer = 0;
+      if (document.querySelector("dialog[open]")) return;
+      var v = under();
+      if (v === null) return;
+      var next = tone;
+      if (v < 0.26) next = "dark";
+      else if (v > 0.4) next = "light";
+      if (next && next !== tone) {
+        tone = next;
+        header.setAttribute("data-tone", next);
+      }
+    }
+    function queue() {
+      if (!timer) timer = setTimeout(update, 90);
+    }
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    /* Ganti tema: warna latar berubah, hitung ulang */
+    if ("MutationObserver" in window)
+      new MutationObserver(function () {
+        setTimeout(update, 60);
+      }).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+    if (window.matchMedia) {
+      var mq = matchMedia("(prefers-color-scheme: dark)");
+      if (mq.addEventListener)
+        mq.addEventListener("change", function () {
+          setTimeout(update, 60);
+        });
+    }
+    update();
   }
   /*==SITE_JS_END==*/
 

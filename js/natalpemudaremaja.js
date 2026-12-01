@@ -104,16 +104,16 @@
       "Renungan dengan tema The Exit Way, 1 Korintus 10:13.",
     ],
     [
-      "21.00",
+      "20.00",
       "Door Prize",
       'Ada hadiah bagi manteman yang mampu menyelesaikan "challenge".',
     ],
     [
-      "21.15",
+      "20.15",
       "Foto bersama dan doa penutup",
       "Semua berkumpul di depan pohon Natal.",
     ],
-    ["21.30", "Makan malam bersama", "Mie Gacoan."],
+    ["20.30", "Makan malam bersama", "Mie Gacoan."],
   ];
 
   var FAQ = [

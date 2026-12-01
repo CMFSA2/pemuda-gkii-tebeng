@@ -14,7 +14,7 @@
     verse: "1 Korintus 10:13",
     start: "2026-12-11T18:00:00+07:00",
     /* Jam selesai belum ada di flyer. end hanya dipakai untuk kalender dan status "sedang berlangsung". Isi endKnown: true bila jam selesai sudah pasti. */
-    end: "2026-12-11T21:30:00+07:00",
+    end: "2026-12-11T20:30:00+07:00",
     endKnown: false,
     doors: "17.30",
     place: "GKII Tebeng",

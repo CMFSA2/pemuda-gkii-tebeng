@@ -1,3 +1,17 @@
+/* ============================================================================
+   Departemen Pemuda, Gereja Kasih Karunia. Skrip halaman.
+   Satu fungsi yang langsung dijalankan. Urutan isinya:
+
+     1. DATA        isi yang biasa diubah: jadwal, kegiatan, renungan, persembahan, highlight,
+                    pop up, jam sekretariat, tulisan (POSTS), dan foto (PHOTOS)
+     2. ALAT BANTU  waktu WIB, DOM, penyimpanan, toast, tombol salin
+     3. PEMBACA     jendela baca berita dan artikel (Reader)
+     4. KOMPONEN    satu blok per bagian halaman, urut dari atas ke bawah:
+                    Kop dan navigasi, Beranda (hitung mundur, info cepat, jam sekretariat),
+                    Pita jadwal, Jadwal, Kegiatan, Highlight, Berita, Renungan, Tentang,
+                    Persembahan, Pop up
+     5. JALANKAN    render awal, pembaruan berkala, dan pendengar yang berlaku di seluruh halaman
+   ============================================================================ */
 (function () {
   "use strict";
   document.documentElement.lang = "id";
@@ -175,6 +189,7 @@
     "home",
     "jadwal",
     "kegiatan",
+    "highlight",
     "berita",
     "renungan",
     "pelayanan",
@@ -252,6 +267,26 @@
           },*/
   };
 
+  /* ===== HIGHLIGHT (satu gambar pilihan, rasio dapat diganti, dapat diunduh) =====
+     - src: nama berkas gambar yang diterbitkan bersama situs. Kosongkan untuk menampilkan kotak pengisi.
+     - pos: bagian gambar yang dipertahankan saat dipotong ke rasio lain ('50% 50%' = tengah; '50% 30%' = agak ke atas).
+     - ratio: rasio awal. Pilihan: 'asli', '1:1', '4:5', '16:9', '9:16'. ratios: rasio yang boleh dipilih pengunjung (buang yang tidak perlu).
+     - file: awal nama berkas unduhan. post: id berita/artikel yang dibuka tombol "Baca tulisannya" (kosongkan bila tidak perlu).
+     - sample: true menampilkan catatan "gambar contoh"; ubah menjadi false setelah gambar dan teks diganti. */
+  var HIGHLIGHT = {
+    sample: false,
+    tag: "Soon!",
+    title: "Natal Pemuda-Remaja 2026 “The Exit Way”",
+    text: "”The Exit Way” adalah pergumulan pengurus melihat fenomena yang sedang terjadi diantara kita para pemuda dan remaja sebagai orang percaya yang hidup di tengah dunia yang semakin hari semakin jahat, dan melalui pergumulan ini kiranya tema natal ”The Exit Way” menguatkan, dan meneguhkan kita dalam menghadapi berbagai persoalan hidup kita. - Natal Pemuda-Remaja 2026. Datang lebih awal karena tempat duduk terbatas.",
+    src: "galeri/pemuda/highlight.jpg",
+    alt: "Flyer Natal Pemuda-Remaja 2026",
+    pos: "50% 50%",
+    ratio: "4:5",
+    ratios: ["asli" /*"1:1", "4:5", "16:9", "9:16"*/],
+    file: "Highlight-Pemuda",
+    post: "natal-pemuda-remaja-2026",
+  };
+
   /* Pop up yang tampil setiap kali situs dibuka. Ubah teksnya di sini; aktif: false untuk mematikan. */
   var POPUP = {
     aktif: true,
@@ -268,6 +303,7 @@
     ],
   };
   /*==SITE_DATA_END==*/
+
   /* Jam sekretariat. Ubah di sini saja: daftar jam di bagian Kontak, keterangan di panel
      cepat, dan status "Buka sekarang" semuanya dihitung dari data ini.
      Kunci 0 = Minggu sampai 6 = Sabtu. Isi pasangan [buka, tutup]; [] berarti tutup.
@@ -280,192 +316,6 @@
     5: [["09:00", "17:00"]],
     6: [["09:00", "17:00"]],
   };
-  var OFFICE = {};
-  Object.keys(OFFICE_HOURS).forEach(function (k) {
-    OFFICE[k] = OFFICE_HOURS[k].map(function (r) {
-      return [toMin(r[0]), toMin(r[1])];
-    });
-  });
-
-  /* ===== Util waktu (WIB, UTC+7) ===== */
-  var TZ = 7 * 3600000;
-  var DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-  var DAYS_SHORT = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-  var MONTHS = [
-    "Januari",
-    "Februari",
-    "Maret",
-    "April",
-    "Mei",
-    "Juni",
-    "Juli",
-    "Agustus",
-    "September",
-    "Oktober",
-    "November",
-    "Desember",
-  ];
-  var MONTHS_SHORT = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "Mei",
-    "Jun",
-    "Jul",
-    "Agu",
-    "Sep",
-    "Okt",
-    "Nov",
-    "Des",
-  ];
-  var reduceMotion =
-    window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function pad(n) {
-    return String(n).padStart(2, "0");
-  }
-  function toMin(t) {
-    var a = t.split(":");
-    return +a[0] * 60 + +a[1];
-  }
-  function fmtMin(m) {
-    return pad(Math.floor(m / 60)) + ":" + pad(m % 60);
-  }
-  function wib(ms) {
-    var d = new Date(ms + TZ);
-    return {
-      y: d.getUTCFullYear(),
-      mo: d.getUTCMonth(),
-      d: d.getUTCDate(),
-      dow: d.getUTCDay(),
-      h: d.getUTCHours(),
-      mi: d.getUTCMinutes(),
-    };
-  }
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      }[c];
-    });
-  }
-  function dayDiff(y, mo, d, p) {
-    return Math.round(
-      (Date.UTC(y, mo, d) - Date.UTC(p.y, p.mo, p.d)) / 86400000,
-    );
-  }
-  function occurrences(s, now) {
-    var p = wib(now),
-      out = [];
-    for (var off = -1; off <= 7; off++) {
-      var dt = new Date(Date.UTC(p.y, p.mo, p.d + off));
-      if (s.days.indexOf(dt.getUTCDay()) < 0) continue;
-      var y = dt.getUTCFullYear(),
-        mo = dt.getUTCMonth(),
-        d = dt.getUTCDate();
-      out.push({
-        start: Date.UTC(y, mo, d, 0, toMin(s.start)) - TZ,
-        end: Date.UTC(y, mo, d, 0, toMin(s.end)) - TZ,
-        y: y,
-        mo: mo,
-        d: d,
-        dow: dt.getUTCDay(),
-      });
-    }
-    return out;
-  }
-  function nextOcc(s, now) {
-    return occurrences(s, now)
-      .filter(function (o) {
-        return o.end > now;
-      })
-      .sort(function (a, b) {
-        return a.start - b.start;
-      })[0];
-  }
-  function soonest(list, now) {
-    var best = null;
-    list.forEach(function (s) {
-      var o = nextOcc(s, now);
-      if (o && (!best || o.start < best.o.start)) best = { s: s, o: o };
-    });
-    return best;
-  }
-  function dayLabel(days) {
-    var d = days.slice().sort(function (a, b) {
-      return a - b;
-    });
-    if (d.length === 1) return DAYS[d[0]];
-    var run = d.every(function (x, i) {
-      return i === 0 || x === d[i - 1] + 1;
-    });
-    if (run && d.length >= 3) return DAYS[d[0]] + "–" + DAYS[d[d.length - 1]];
-    return d
-      .map(function (x) {
-        return DAYS[x];
-      })
-      .join(" & ");
-  }
-  function $(s, r) {
-    return (r || document).querySelector(s);
-  }
-
-  /* ===== Penyimpanan ringan per pengunjung ===== */
-  function sGet(k) {
-    try {
-      return localStorage.getItem(k);
-    } catch (e) {
-      return null;
-    }
-  }
-  function sSet(k, v) {
-    try {
-      localStorage.setItem(k, v);
-    } catch (e) {
-      /* abaikan */
-    }
-  }
-
-  /* ===== Toast dan salin ===== */
-  var toastEl = $("#toast"),
-    toastTimer;
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      toastEl.classList.remove("show");
-    }, 2200);
-  }
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-copy]");
-    if (!b) return;
-    var text = b.getAttribute("data-copy"),
-      label = b.getAttribute("data-label") || "Teks";
-    var fallback = function () {
-      var src = b.previousElementSibling;
-      if (src && window.getSelection) {
-        var r = document.createRange();
-        r.selectNodeContents(src);
-        var sel = getSelection();
-        sel.removeAllRanges();
-        sel.addRange(r);
-      }
-      toast(label + " terpilih, salin secara manual");
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        toast(label + " tersalin");
-      }, fallback);
-    } else {
-      fallback();
-    }
-  });
 
   /*==POSTS_START==*/
   /* ===== Departemen, berita, dan artikel =====
@@ -1013,6 +863,299 @@
   ];
   /*==POSTS_END==*/
 
+  /* ===== FOTO LOKAL (hero, berita dan artikel, pengurus) =====
+     Isi "src" dengan nama berkas foto yang diterbitkan bersama situs (mis. 'hero-1.jpg').
+     Selama "src" kosong, situs memakai ilustrasi bawaan. Foto akan dipotong mengisi bingkai;
+     "pos" (opsional, mis. '50% 30%') menentukan bagian foto yang tetap terlihat. "cap" mengganti keterangan. */
+  var PHOTOS = {
+    /* Kolase di beranda: tiga foto, rasio 4:3 */
+    hero: [
+      { src: "galeri/pemuda/hero-1.jpg", pos: "", cap: "KKR Paskah" },
+      { src: "galeri/pemuda/hero-2.jpg", pos: "", cap: "Mini KKR" },
+      { src: "galeri/pemuda/hero-3.jpg", pos: "", cap: "Seminar Valentine" },
+    ],
+    /* Sampul tujuh berita dan artikel, rasio 16:10 */
+    posts: {
+      "natal-pemuda-remaja-2026": {
+        src: "galeri/natal/foto-pr3.jpg",
+        pos: "",
+        cap: "",
+      },
+      "kkr-paskah-pemuda-remaja-2026": {
+        src: "galeri/pemuda/n-kkrpaskahpemudaremaja2026.jpg",
+        pos: "",
+        cap: "",
+      },
+      "mini-kkr-pemuda-remaja": {
+        src: "galeri/pemuda/n-minikkr.jpg",
+        pos: "",
+        cap: "",
+      },
+      "bakti-sosial-sembako": {
+        src: "galeri/pemuda/n-baktisosial.jpg",
+        pos: "",
+        cap: "",
+      },
+      "retret-pemuda": { src: "galeri/pemuda/n-retret.jpg", pos: "", cap: "" },
+      "ibadah-padang-pemuda": {
+        src: "galeri/pemuda/n-ibadahpadang.jpg",
+        pos: "",
+        cap: "",
+      },
+      /*"kebiasaan-baca-alkitab": { src: "", pos: "", cap: "" },
+      "memimpin-komsel-tahun-pertama": { src: "", pos: "", cap: "" },*/
+    },
+    /* Gambar di dalam isi tulisan (satu per tulisan yang punya), rasio 16:9 */
+    figs: {
+      "bakti-sosial-sembako": {
+        src: "galeri/pemuda/n-baktisosial2.jpg",
+        pos: "",
+        cap: "",
+      },
+      "retret-pemuda": { src: "galeri/pemuda/n-retret2.jpg", pos: "", cap: "" },
+    },
+    /* Pengurus, kunci = inisial di lingkaran, foto persegi */
+    team: {
+      JH: "galeri/pemuda/unknown.jpg",
+      FT: "galeri/pemuda/unknown.jpg",
+      ES: "galeri/pemuda/unknown.jpg",
+      RW: "galeri/pemuda/unknown.jpg",
+      FZ: "galeri/pemuda/unknown.jpg",
+      PS: "galeri/pemuda/unknown.jpg",
+      MS: "galeri/pemuda/ms.jpg",
+      PN: "galeri/pemuda/unknown.jpg",
+      EP: "galeri/pemuda/unknown.jpg",
+      YP: "galeri/pemuda/unknown.jpg",
+      CS: "galeri/pemuda/cs.jpg",
+      DM: "galeri/pemuda/unknown.jpg",
+    },
+    /* Gambar di header jendela pembaca (Departemen Pemuda), rasio 16:10 */
+    dept: { src: "galeri/pemuda/youth-header.jpg", pos: "" },
+  };
+
+  POSTS.forEach(function (p) {
+    var c = PHOTOS.posts[p.id];
+    if (c && c.src) {
+      p.photo = c.src;
+      if (c.pos) p.pos = c.pos;
+      if (c.cap) p.cap = c.cap;
+    }
+    var f = PHOTOS.figs[p.id];
+    if (f && f.src) {
+      for (var i = 0; i < p.body.length; i++) {
+        if (p.body[i].fig) {
+          p.body[i].fig.photo = f.src;
+          if (f.pos) p.body[i].fig.pos = f.pos;
+          if (f.cap) p.body[i].fig.cap = f.cap;
+          break;
+        }
+      }
+    }
+  });
+  if (PHOTOS.dept.src) {
+    DEPTS.pemuda.photo = PHOTOS.dept.src;
+    if (PHOTOS.dept.pos) DEPTS.pemuda.pos = PHOTOS.dept.pos;
+  }
+
+  /* ==========================================================================
+     2. ALAT BANTU
+     ========================================================================== */
+  /* ----- Waktu (WIB, UTC+7) ----- */
+  var TZ = 7 * 3600000;
+  var DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  var DAYS_SHORT = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  var MONTHS = [
+    "Januari",
+    "Februari",
+    "Maret",
+    "April",
+    "Mei",
+    "Juni",
+    "Juli",
+    "Agustus",
+    "September",
+    "Oktober",
+    "November",
+    "Desember",
+  ];
+  var MONTHS_SHORT = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "Mei",
+    "Jun",
+    "Jul",
+    "Agu",
+    "Sep",
+    "Okt",
+    "Nov",
+    "Des",
+  ];
+  var reduceMotion =
+    window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function pad(n) {
+    return String(n).padStart(2, "0");
+  }
+  function toMin(t) {
+    var a = t.split(":");
+    return +a[0] * 60 + +a[1];
+  }
+  function fmtMin(m) {
+    return pad(Math.floor(m / 60)) + ":" + pad(m % 60);
+  }
+  function wib(ms) {
+    var d = new Date(ms + TZ);
+    return {
+      y: d.getUTCFullYear(),
+      mo: d.getUTCMonth(),
+      d: d.getUTCDate(),
+      dow: d.getUTCDay(),
+      h: d.getUTCHours(),
+      mi: d.getUTCMinutes(),
+    };
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[c];
+    });
+  }
+  function dayDiff(y, mo, d, p) {
+    return Math.round(
+      (Date.UTC(y, mo, d) - Date.UTC(p.y, p.mo, p.d)) / 86400000,
+    );
+  }
+  function occurrences(s, now) {
+    var p = wib(now),
+      out = [];
+    for (var off = -1; off <= 7; off++) {
+      var dt = new Date(Date.UTC(p.y, p.mo, p.d + off));
+      if (s.days.indexOf(dt.getUTCDay()) < 0) continue;
+      var y = dt.getUTCFullYear(),
+        mo = dt.getUTCMonth(),
+        d = dt.getUTCDate();
+      out.push({
+        start: Date.UTC(y, mo, d, 0, toMin(s.start)) - TZ,
+        end: Date.UTC(y, mo, d, 0, toMin(s.end)) - TZ,
+        y: y,
+        mo: mo,
+        d: d,
+        dow: dt.getUTCDay(),
+      });
+    }
+    return out;
+  }
+  function nextOcc(s, now) {
+    return occurrences(s, now)
+      .filter(function (o) {
+        return o.end > now;
+      })
+      .sort(function (a, b) {
+        return a.start - b.start;
+      })[0];
+  }
+  function soonest(list, now) {
+    var best = null;
+    list.forEach(function (s) {
+      var o = nextOcc(s, now);
+      if (o && (!best || o.start < best.o.start)) best = { s: s, o: o };
+    });
+    return best;
+  }
+  function dayLabel(days) {
+    var d = days.slice().sort(function (a, b) {
+      return a - b;
+    });
+    if (d.length === 1) return DAYS[d[0]];
+    var run = d.every(function (x, i) {
+      return i === 0 || x === d[i - 1] + 1;
+    });
+    if (run && d.length >= 3) return DAYS[d[0]] + "–" + DAYS[d[d.length - 1]];
+    return d
+      .map(function (x) {
+        return DAYS[x];
+      })
+      .join(" & ");
+  }
+
+  /* ----- DOM: pencarian elemen dan penulisan hemat ----- */
+  function $(s, r) {
+    return (r || document).querySelector(s);
+  }
+  /* Tulis ke DOM hanya bila isinya berubah. Pembaruan berkala jadi murah, dan fokus, seleksi teks,
+     serta rincian yang sedang dibuka tidak ikut terhapus oleh penulisan ulang yang sama persis. */
+  function setText(el, v) {
+    if (el.textContent !== v) el.textContent = v;
+  }
+  function setHTML(el, h) {
+    if (el._h !== h) {
+      el.innerHTML = h;
+      el._h = h;
+    }
+  }
+
+  /* ----- Penyimpanan ringan per pengunjung ----- */
+  function sGet(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch (e) {
+      return null;
+    }
+  }
+  function sSet(k, v) {
+    try {
+      localStorage.setItem(k, v);
+    } catch (e) {
+      /* abaikan */
+    }
+  }
+
+  /* ----- Toast dan tombol salin ----- */
+  var toastEl = $("#toast"),
+    toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("show");
+    }, 2200);
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copy]");
+    if (!b) return;
+    var text = b.getAttribute("data-copy"),
+      label = b.getAttribute("data-label") || "Teks";
+    var fallback = function () {
+      var src = b.previousElementSibling;
+      if (src && window.getSelection) {
+        var r = document.createRange();
+        r.selectNodeContents(src);
+        var sel = getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+      toast(label + " terpilih, salin secara manual");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast(label + " tersalin");
+      }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  /* ==========================================================================
+     3. PEMBACA (jendela baca berita dan artikel)
+     ========================================================================== */
   /*==READER_START==*/
   /* ===== Ilustrasi sampul =====
      Digambar dengan SVG dan memakai warna tema, jadi otomatis ikut mode terang dan gelap. */
@@ -1169,7 +1312,7 @@
     }
     var TYPE = {
       berita: { label: "Berita", cls: "tag-today" },
-      /*: { label: "Artikel", cls: "tag-next" },*/
+      /*artikel: { label: "Artikel", cls: "tag-next" },*/
       special: { label: "Special", cls: "tag-next" },
     };
     var ICON_BM =
@@ -1231,7 +1374,6 @@
       });
       return [
         ["all", "Semua"],
-        ["special", "Special"],
         ["berita", "Berita"],
         /*["artikel", "Artikel"],*/
         ["saved", "Tersimpan"],
@@ -1700,7 +1842,232 @@
   })();
   /*==READER_END==*/
 
-  /* ===== Hero: hitung mundur ===== */
+  /* ==========================================================================
+     4. KOMPONEN (urut sesuai halaman, dari atas ke bawah)
+     ========================================================================== */
+  /*==SITE_JS_START==*/
+  /* ----- Kop: tema terang atau gelap ----- */
+  var root = document.documentElement;
+  var savedTheme = sGet("kk-theme");
+  if (savedTheme === "light" || savedTheme === "dark")
+    root.setAttribute("data-theme", savedTheme);
+  $("#themeBtn").addEventListener("click", function () {
+    var cur =
+      root.getAttribute("data-theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    sSet("kk-theme", next);
+  });
+
+  /* ----- Kop: menu seluler, gulir halus, penanda bagian aktif ----- */
+  var menuBtn = $("#menuBtn"),
+    mobileNav = $("#mobileNav");
+  function setMenu(open) {
+    mobileNav.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
+  }
+  menuBtn.addEventListener("click", function () {
+    setMenu(mobileNav.hidden);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !mobileNav.hidden) {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute("href").slice(1),
+      target = id && document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    setMenu(false);
+    target.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  });
+  var navLinks = Array.prototype.slice.call(
+    document.querySelectorAll(".nav a, .mobile-nav a.m-link"),
+  );
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          navLinks.forEach(function (a) {
+            if (a.getAttribute("href") === "#" + en.target.id)
+              a.setAttribute("aria-current", "true");
+            else a.removeAttribute("aria-current");
+          });
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    NAV_SECTIONS.forEach(function (id) {
+      var s = document.getElementById(id);
+      if (s) io.observe(s);
+    });
+  }
+
+  /* ----- Kop: liquid glass, lensa pada tautan aktif, kilap mengikuti kursor, nada kaca mengikuti latar ----- */
+  function initGlassNav() {
+    var header = $(".site-header"),
+      pill = $(".header-inner"),
+      nav = $(".nav"),
+      lens = $(".nav-lens");
+    if (!header || !pill) return;
+    /* Filter SVG pada backdrop hanya andal di Chromium; peramban lain tetap memakai kaca biasa */
+    var uad = navigator.userAgentData;
+    if (
+      uad
+        ? uad.brands.some(function (x) {
+            return /Chromium/.test(x.brand);
+          })
+        : !!window.chrome
+    )
+      document.documentElement.classList.add("lg-refract");
+
+    /* Lensa: bergeser ke tautan yang sedang aktif */
+    var placed = false;
+    function place() {
+      if (!nav || !lens) return;
+      var cur = nav.querySelector('a[aria-current="true"]');
+      if (!cur || !nav.offsetWidth) {
+        nav.classList.remove("has-lens");
+        placed = false;
+        return;
+      }
+      if (!placed) lens.style.transition = "none";
+      lens.style.setProperty("--lx", cur.offsetLeft + "px");
+      lens.style.setProperty("--lw", cur.offsetWidth + "px");
+      nav.classList.add("has-lens");
+      if (!placed) {
+        void lens.offsetWidth;
+        lens.style.transition = "";
+        placed = true;
+      }
+    }
+    if (nav && lens) {
+      if ("MutationObserver" in window)
+        new MutationObserver(place).observe(nav, {
+          attributes: true,
+          subtree: true,
+          attributeFilter: ["aria-current"],
+        });
+      if ("ResizeObserver" in window) new ResizeObserver(place).observe(nav);
+      else window.addEventListener("resize", place);
+      if (document.fonts && document.fonts.ready)
+        document.fonts.ready.then(place);
+      place();
+    }
+
+    /* Kilap yang mengikuti kursor (hanya perangkat dengan kursor halus) */
+    if (
+      window.matchMedia &&
+      matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      pill.addEventListener("pointermove", function (e) {
+        pill.style.setProperty(
+          "--mx",
+          Math.round(e.clientX - pill.getBoundingClientRect().left) + "px",
+        );
+      });
+    }
+
+    /* Nada kaca: membaca warna latar yang lewat di bawah kop. Latar gelap membuat kaca gelap dengan teks terang,
+       latar terang membuat kaca terang dengan teks gelap. Ada histeresis agar tidak berkedip di batasnya. */
+    function lum(c) {
+      function f(v) {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      }
+      return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+    }
+    function parse(s) {
+      var m = s.match(/-?\d*\.?\d+(?:e-?\d+)?/g);
+      if (!m || m.length < 3) return null;
+      var v = m.map(Number),
+        k = s.indexOf("color(") === 0 ? 255 : 1;
+      return {
+        c: [v[0] * k, v[1] * k, v[2] * k],
+        a: v.length > 3 ? v[3] : 1,
+      };
+    }
+    function under() {
+      var r = pill.getBoundingClientRect(),
+        y = r.top + r.height / 2,
+        sum = 0,
+        n = 0;
+      [0.08, 0.22, 0.36, 0.5, 0.64, 0.78, 0.92].forEach(function (f) {
+        var els = document.elementsFromPoint(r.left + r.width * f, y);
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          if (header.contains(el)) continue;
+          if (/^(IMG|VIDEO|CANVAS|PICTURE)$/.test(el.tagName)) {
+            sum += 0.4;
+            n++;
+            return;
+          }
+          var cs = getComputedStyle(el),
+            bg = parse(cs.backgroundColor);
+          if (bg && bg.a > 0.6) {
+            sum += lum(bg.c);
+            n++;
+            return;
+          }
+          if (cs.backgroundImage !== "none") {
+            sum += 0.4;
+            n++;
+            return;
+          }
+        }
+      });
+      return n ? sum / n : null;
+    }
+    var tone = null,
+      timer = 0;
+    function update() {
+      timer = 0;
+      if (document.querySelector("dialog[open]")) return;
+      var v = under();
+      if (v === null) return;
+      var next = tone;
+      if (v < 0.26) next = "dark";
+      else if (v > 0.4) next = "light";
+      if (next && next !== tone) {
+        tone = next;
+        header.setAttribute("data-tone", next);
+      }
+    }
+    function queue() {
+      if (!timer) timer = setTimeout(update, 90);
+    }
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    /* Ganti tema: warna latar berubah, hitung ulang */
+    if ("MutationObserver" in window)
+      new MutationObserver(function () {
+        setTimeout(update, 60);
+      }).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+    if (window.matchMedia) {
+      var mq = matchMedia("(prefers-color-scheme: dark)");
+      if (mq.addEventListener)
+        mq.addEventListener("change", function () {
+          setTimeout(update, 60);
+        });
+    }
+    update();
+  }
+
+  /* ----- Beranda: hitung mundur ibadah utama ----- */
+  var HERO_SERVICES = SERVICES.filter(HERO_PICK);
   var els = {
     name: $("#nextName"),
     when: $("#nextWhen"),
@@ -1714,7 +2081,7 @@
   };
   function tick() {
     var now = Date.now();
-    var best = soonest(SERVICES.filter(HERO_PICK), now);
+    var best = soonest(HERO_SERVICES, now);
     if (!best) return;
     var s = best.s,
       o = best.o,
@@ -1722,21 +2089,85 @@
     var isLive = o.start <= now;
     var diff = dayDiff(o.y, o.mo, o.d, p);
     var rel = diff === 0 ? "Hari ini" : diff === 1 ? "Besok" : DAYS[o.dow];
-    els.name.textContent = s.name;
-    els.when.textContent =
-      rel + ", " + o.d + " " + MONTHS_SHORT[o.mo] + " · " + s.start + " WIB";
-    els.place.textContent = s.place + ". " + s.note;
-    els.label.textContent = isLive ? "Selesai dalam" : HERO_LABEL;
+    setText(els.name, s.name);
+    setText(
+      els.when,
+      rel + ", " + o.d + " " + MONTHS_SHORT[o.mo] + " · " + s.start + " WIB",
+    );
+    setText(els.place, s.place + ". " + s.note);
+    setText(els.label, isLive ? "Selesai dalam" : HERO_LABEL);
     els.live.hidden = !isLive;
     var ms = Math.max(0, (isLive ? o.end : o.start) - now);
     var sec = Math.floor(ms / 1000);
-    els.d.textContent = pad(Math.floor(sec / 86400));
-    els.h.textContent = pad(Math.floor((sec % 86400) / 3600));
-    els.m.textContent = pad(Math.floor((sec % 3600) / 60));
-    els.s.textContent = pad(sec % 60);
+    setText(els.d, pad(Math.floor(sec / 86400)));
+    setText(els.h, pad(Math.floor((sec % 86400) / 3600)));
+    setText(els.m, pad(Math.floor((sec % 3600) / 60)));
+    setText(els.s, pad(sec % 60));
   }
 
-  /* ===== Info cepat: hari ini dan sekretariat ===== */
+  /* ----- Beranda: kolase polaroid ----- */
+  function renderCollage() {
+    var el = $("#collage");
+    if (!el) return;
+    el.innerHTML = [
+      ["cl1", "gunung", "coral"],
+      ["cl2", "musik", "accent"],
+      ["cl3", "bola", "teal"],
+    ]
+      .map(function (s, i) {
+        var h = PHOTOS.hero[i] || {};
+        var pic = h.src
+          ? '<img class="photo" src="' +
+            esc(h.src) +
+            '" alt="' +
+            esc(h.cap) +
+            '" loading="eager" decoding="async"' +
+            (h.pos ? ' style="object-position:' + esc(h.pos) + '"' : "") +
+            ">"
+          : art(s[1], s[2], "");
+        return (
+          '<figure class="cl ' +
+          s[0] +
+          '"><span class="cl-img">' +
+          pic +
+          "</span><figcaption>" +
+          esc(h.cap || "") +
+          "</figcaption></figure>"
+        );
+      })
+      .join("");
+  }
+
+  /* ----- Beranda: stiker waktu ibadah utama (dari data jadwal) ----- */
+  function burstPoints(n, ro, ri) {
+    var pts = [];
+    for (var i = 0; i < n * 2; i++) {
+      var r = i % 2 ? ri : ro,
+        a = -Math.PI / 2 + (i * Math.PI) / n;
+      pts.push(
+        (60 + r * Math.cos(a)).toFixed(1) +
+          "," +
+          (60 + r * Math.sin(a)).toFixed(1),
+      );
+    }
+    return pts.join(" ");
+  }
+  function renderBurst() {
+    var el = $("#burst"),
+      main = HERO_SERVICES[0];
+    if (!el || !main) return;
+    el.innerHTML =
+      '<svg viewBox="0 0 120 120" aria-hidden="true"><polygon points="' +
+      burstPoints(14, 57, 47) +
+      '"/></svg>' +
+      '<span class="b-day">' +
+      esc(dayLabel(main.days)) +
+      '</span><b class="b-time">' +
+      main.start +
+      "</b>";
+  }
+
+  /* ----- Beranda dan Kontak: info cepat hari ini, status sekretariat, daftar jam ----- */
   function renderToday(now) {
     var p = wib(now),
       items = [];
@@ -1765,25 +2196,37 @@
     items.sort(function (a, b) {
       return a.t < b.t ? -1 : a.t > b.t ? 1 : 0;
     });
-    $("#todayTitle").textContent =
-      "Hari ini, " + DAYS[p.dow] + " " + p.d + " " + MONTHS_SHORT[p.mo];
-    $("#todayList").innerHTML = items.length
-      ? items
-          .map(function (i) {
-            return (
-              '<li class="' +
-              (i.done ? "done" : "") +
-              (i.live ? " live" : "") +
-              '"><span class="mono">' +
-              i.t +
-              "</span> " +
-              esc(i.name) +
-              "</li>"
-            );
-          })
-          .join("")
-      : '<li><span class="mono">--:--</span> Tidak ada ibadah terjadwal hari ini</li>';
+    setText(
+      $("#todayTitle"),
+      "Hari ini, " + DAYS[p.dow] + " " + p.d + " " + MONTHS_SHORT[p.mo],
+    );
+    setHTML(
+      $("#todayList"),
+      items.length
+        ? items
+            .map(function (i) {
+              return (
+                '<li class="' +
+                (i.done ? "done" : "") +
+                (i.live ? " live" : "") +
+                '"><span class="mono">' +
+                i.t +
+                "</span> " +
+                esc(i.name) +
+                "</li>"
+              );
+            })
+            .join("")
+        : '<li><span class="mono">--:--</span> Tidak ada ibadah terjadwal hari ini</li>',
+    );
   }
+  /* Jam sekretariat dalam menit sejak 00:00, dihitung dari OFFICE_HOURS */
+  var OFFICE = {};
+  Object.keys(OFFICE_HOURS).forEach(function (k) {
+    OFFICE[k] = OFFICE_HOURS[k].map(function (r) {
+      return [toMin(r[0]), toMin(r[1])];
+    });
+  });
   function officeStatus(now) {
     var p = wib(now),
       m = p.h * 60 + p.mi,
@@ -1856,7 +2299,7 @@
   function renderOffice(now) {
     var st = officeStatus(now),
       el = $("#officeStatus");
-    el.textContent = st.text;
+    setText(el, st.text);
     el.classList.toggle("is-open", st.open);
     var dow = wib(now).dow;
     document.querySelectorAll("#hoursList [data-dow]").forEach(function (r) {
@@ -1864,30 +2307,54 @@
     });
   }
 
-  /* ===== Chip penyaring ===== */
-  function renderChips(el, items, active, onPick) {
-    el.innerHTML = items
-      .map(function (i) {
+  /* ----- Pita jadwal berjalan (dari data jadwal) ----- */
+  function renderTape() {
+    var el = $("#tapeTrack");
+    if (!el) return;
+    var group =
+      '<div class="tape-group">' +
+      SORTED.map(function (s) {
         return (
-          '<button type="button" class="chip" data-key="' +
-          i.key +
-          '" aria-pressed="' +
-          (i.key === active) +
-          '">' +
-          esc(i.label) +
-          ' <span class="n">' +
-          i.count +
-          "</span></button>"
+          '<span class="tp"><b>' +
+          esc(s.name) +
+          "</b>" +
+          esc(dayLabel(s.days)) +
+          " " +
+          s.start +
+          "</span>"
         );
-      })
-      .join("");
+      }).join("") +
+      "</div>";
+    el.innerHTML = group + group;
+  }
+
+  /* ----- Jadwal dan Kegiatan: chip penyaring bersama ----- */
+  function renderChips(el, items, active, onPick) {
+    setHTML(
+      el,
+      items
+        .map(function (i) {
+          return (
+            '<button type="button" class="chip" data-key="' +
+            i.key +
+            '" aria-pressed="' +
+            (i.key === active) +
+            '">' +
+            esc(i.label) +
+            ' <span class="n">' +
+            i.count +
+            "</span></button>"
+          );
+        })
+        .join(""),
+    );
     el.onclick = function (e) {
       var b = e.target.closest(".chip");
       if (b) onPick(b.getAttribute("data-key"));
     };
   }
 
-  /* ===== Jadwal ibadah ===== */
+  /* ----- Jadwal ibadah ----- */
   var schedFilter = "all";
   var SORTED = SERVICES.slice().sort(function (a, b) {
     return a.days[0] - b.days[0] || toMin(a.start) - toMin(b.start);
@@ -1916,54 +2383,57 @@
     var list = SORTED.filter(function (s) {
       return schedFilter === "all" || s.cat === schedFilter;
     });
-    $("#schedList").innerHTML = list
-      .map(function (s) {
-        var isToday = s.days.indexOf(p.dow) >= 0;
-        var todayEnd = Date.UTC(p.y, p.mo, p.d, 0, toMin(s.end)) - TZ;
-        var todayStart = Date.UTC(p.y, p.mo, p.d, 0, toMin(s.start)) - TZ;
-        var live = isToday && todayStart <= now && now < todayEnd;
-        var finished = isToday && todayEnd <= now;
-        var isNext = nextAll && nextAll.s === s;
-        var tag = live
-          ? '<span class="tag tag-live">Berlangsung</span>'
-          : isNext
-            ? '<span class="tag tag-next">Berikutnya</span>'
-            : finished
-              ? '<span class="tag tag-done">Selesai hari ini</span>'
-              : isToday
-                ? '<span class="tag tag-today">Hari ini</span>'
-                : "";
-        return (
-          '<li class="srow' +
-          (isToday ? " is-today" : "") +
-          '">' +
-          '<div class="s-when"><span class="s-day">' +
-          dayLabel(s.days) +
-          '</span><span class="s-time">' +
-          s.start +
-          "–" +
-          s.end +
-          " WIB</span></div>" +
-          '<div class="s-main"><h3>' +
-          esc(s.name) +
-          "</h3><p>" +
-          esc(s.place) +
-          ". " +
-          esc(s.note) +
-          "</p></div>" +
-          '<div class="s-meta">' +
-          tag +
-          '<span class="pill ' +
-          CATS[s.cat].k +
-          '">' +
-          CATS[s.cat].label +
-          "</span></div></li>"
-        );
-      })
-      .join("");
+    setHTML(
+      $("#schedList"),
+      list
+        .map(function (s) {
+          var isToday = s.days.indexOf(p.dow) >= 0;
+          var todayEnd = Date.UTC(p.y, p.mo, p.d, 0, toMin(s.end)) - TZ;
+          var todayStart = Date.UTC(p.y, p.mo, p.d, 0, toMin(s.start)) - TZ;
+          var live = isToday && todayStart <= now && now < todayEnd;
+          var finished = isToday && todayEnd <= now;
+          var isNext = nextAll && nextAll.s === s;
+          var tag = live
+            ? '<span class="tag tag-live">Berlangsung</span>'
+            : isNext
+              ? '<span class="tag tag-next">Berikutnya</span>'
+              : finished
+                ? '<span class="tag tag-done">Selesai hari ini</span>'
+                : isToday
+                  ? '<span class="tag tag-today">Hari ini</span>'
+                  : "";
+          return (
+            '<li class="srow' +
+            (isToday ? " is-today" : "") +
+            '">' +
+            '<div class="s-when"><span class="s-day">' +
+            dayLabel(s.days) +
+            '</span><span class="s-time">' +
+            s.start +
+            "–" +
+            s.end +
+            " WIB</span></div>" +
+            '<div class="s-main"><h3>' +
+            esc(s.name) +
+            "</h3><p>" +
+            esc(s.place) +
+            ". " +
+            esc(s.note) +
+            "</p></div>" +
+            '<div class="s-meta">' +
+            tag +
+            '<span class="pill ' +
+            CATS[s.cat].k +
+            '">' +
+            CATS[s.cat].label +
+            "</span></div></li>"
+          );
+        })
+        .join(""),
+    );
   }
 
-  /* ===== Kegiatan ===== */
+  /* ----- Kegiatan ----- */
   EVENTS.forEach(function (e) {
     e.ms = new Date(e.at + ":00+07:00").getTime();
   });
@@ -2008,8 +2478,10 @@
       return evFilter === "all" || e.cat === evFilter;
     });
     if (!list.length) {
-      $("#evList").innerHTML =
-        '<p class="empty">Belum ada kegiatan pada kategori ini. Coba kategori lain atau aktifkan “Tampilkan yang sudah lewat”.</p>';
+      setHTML(
+        $("#evList"),
+        '<p class="empty">Belum ada kegiatan pada kategori ini. Coba kategori lain atau aktifkan “Tampilkan yang sudah lewat”.</p>',
+      );
       return;
     }
     var html = "",
@@ -2069,14 +2541,269 @@
         esc(e.place) +
         "</p></div></details>";
     });
-    $("#evList").innerHTML = html;
+    setHTML($("#evList"), html);
   }
   $("#showPast").addEventListener("change", function (e) {
     showPast = e.target.checked;
     renderEvents();
   });
 
-  /* ===== Renungan ===== */
+  /* ----- Highlight: satu gambar, rasio dapat diganti, dapat diunduh (data di HIGHLIGHT, bagian DATA di atas) ----- */
+  var HL_R = { "1:1": 1, "4:5": 4 / 5, "16:9": 16 / 9, "9:16": 9 / 16 };
+  var HL_HINT = {
+    asli: "Sesuai ukuran dan bentuk berkas aslinya.",
+    "1:1": "Persegi, cocok untuk kiriman umum di media sosial.",
+    "4:5": "Potret, cocok untuk feed media sosial.",
+    "16:9": "Lebar, cocok untuk layar, slide, dan banner.",
+    "9:16": "Tegak, cocok untuk cerita dan status.",
+  };
+  var HL_MAX = 2160;
+  var hlRatio = "asli",
+    hlNat = { w: 0, h: 0 },
+    hlBroken = false;
+  function hlPos() {
+    var m = /^\s*(-?[\d.]+)%\s+(-?[\d.]+)%\s*$/.exec(HIGHLIGHT.pos || "");
+    return m
+      ? [
+          Math.min(100, Math.max(0, +m[1])) / 100,
+          Math.min(100, Math.max(0, +m[2])) / 100,
+        ]
+      : [0.5, 0.5];
+  }
+  function hlHas() {
+    return !!HIGHLIGHT.src && !hlBroken;
+  }
+  function hlValue(key) {
+    if (key !== "asli") return HL_R[key];
+    var r = hlNat.w && hlNat.h ? hlNat.w / hlNat.h : 4 / 3;
+    return Math.min(2.5, Math.max(0.4, r));
+  }
+  /* Potongan gambar (isi bingkai) untuk rasio tertentu, sama dengan object-fit: cover + object-position */
+  function hlCrop(key) {
+    var nw = hlNat.w,
+      nh = hlNat.h,
+      r = key === "asli" ? nw / nh : HL_R[key],
+      p = hlPos(),
+      tw,
+      th;
+    if (nw / nh > r) {
+      th = nh;
+      tw = nh * r;
+    } else {
+      tw = nw;
+      th = nw / r;
+    }
+    var k = Math.min(1, HL_MAX / Math.max(tw, th));
+    return {
+      sx: Math.round((nw - tw) * p[0]),
+      sy: Math.round((nh - th) * p[1]),
+      sw: tw,
+      sh: th,
+      ow: Math.max(1, Math.round(tw * k)),
+      oh: Math.max(1, Math.round(th * k)),
+    };
+  }
+  function hlExt() {
+    return (/\.(png|jpe?g|webp|gif)(\?|#|$)/i.exec(HIGHLIGHT.src || "") || [
+      0,
+      "jpg",
+    ])[1].toLowerCase();
+  }
+  function renderHighlight() {
+    var pic = $("#hlPic");
+    if (!pic) return;
+    var H = HIGHLIGHT;
+    $("#hlTag").textContent = H.tag || "Sorotan";
+    $("#hlTitle").textContent = H.title || "";
+    $("#hlBody").textContent = H.text || "";
+    $("#hlSample").hidden = !H.sample;
+    var ratios = (H.ratios || []).filter(function (k) {
+      return k === "asli" || HL_R[k];
+    });
+    if (!ratios.length) ratios = ["asli"];
+    hlRatio = ratios.indexOf(H.ratio) >= 0 ? H.ratio : ratios[0];
+    $("#hlRatios").innerHTML = ratios
+      .map(function (k) {
+        return (
+          '<button class="chip" type="button" data-r="' +
+          esc(k) +
+          '" aria-pressed="false">' +
+          (k === "asli" ? "Asli" : esc(k)) +
+          "</button>"
+        );
+      })
+      .join("");
+    pic.innerHTML = hlHas()
+      ? '<img id="hlImg" src="' +
+        esc(H.src) +
+        '" alt="' +
+        esc(H.alt || H.title || "Gambar highlight") +
+        '" decoding="async" style="object-position:' +
+        esc(H.pos || "50% 50%") +
+        '">'
+      : '<div class="hl-ph" role="img" aria-label="Tempat gambar highlight, belum dipasang"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="44" rx="6"/><circle cx="22" cy="26" r="5"/><path d="M8 48l16-14 12 10 8-7 12 11"/></svg><b>Gambar highlight akan tampil di sini</b></div>';
+    var img = $("#hlImg");
+    if (img) {
+      var done = function () {
+        hlNat = { w: img.naturalWidth, h: img.naturalHeight };
+        hlUpdate();
+      };
+      img.addEventListener("load", done);
+      img.addEventListener(
+        "error",
+        function () {
+          hlBroken = true;
+          renderHighlight();
+        },
+        { once: true },
+      );
+      if (img.complete && img.naturalWidth) done();
+    }
+    $("#hlPost").hidden = !(
+      H.post &&
+      Reader.postsOf("pemuda").some(function (p) {
+        return p.id === H.post;
+      })
+    );
+    hlUpdate();
+  }
+  function hlUpdate() {
+    var frame = $("#hlFrame");
+    if (!frame) return;
+    var key = hlRatio,
+      has = hlHas() && hlNat.w > 0;
+    frame.style.setProperty("--r", String(hlValue(key)));
+    document.querySelectorAll("#hlRatios [data-r]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-r") === key));
+    });
+    $("#hlHint").textContent = HL_HINT[key] || "";
+    var label = key === "asli" ? "asli" : key;
+    if (has) {
+      var c = hlCrop(key),
+        size = key === "asli" ? hlNat.w + " × " + hlNat.h : c.ow + " × " + c.oh;
+      $("#hlSize").textContent =
+        "Rasio " + label + " · hasil unduhan " + size + " px";
+      $("#hlDl").textContent =
+        key === "asli"
+          ? "Unduh gambar asli"
+          : "Unduh " + key + " (" + size + ")";
+    } else {
+      $("#hlSize").textContent = "Rasio " + label;
+      $("#hlDl").textContent = "Unduh gambar";
+    }
+    $("#hlDl").disabled = !has;
+    $("#hlDlOrig").hidden = !(has && key !== "asli");
+  }
+  function hlOriginal() {
+    return fetch(HIGHLIGHT.src)
+      .then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.blob();
+      })
+      .then(
+        function (b) {
+          return { blob: b, ext: hlExt() };
+        },
+        function () {
+          return hlRender("asli").then(function (b) {
+            return { blob: b, ext: "jpg" };
+          });
+        },
+      );
+  }
+  function hlRender(key) {
+    var img = $("#hlImg");
+    if (!img || !img.naturalWidth) return Promise.reject(new Error("no image"));
+    var c = hlCrop(key),
+      cv = document.createElement("canvas");
+    cv.width = c.ow;
+    cv.height = c.oh;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, c.ow, c.oh);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, 0, 0, c.ow, c.oh);
+    return new Promise(function (resolve, reject) {
+      cv.toBlob(
+        function (b) {
+          b ? resolve(b) : reject(new Error("canvas"));
+        },
+        "image/jpeg",
+        0.92,
+      );
+    });
+  }
+  function hlDownload(original) {
+    if (!hlHas() || !hlNat.w) return;
+    var key = original ? "asli" : hlRatio,
+      base = HIGHLIGHT.file || "Highlight";
+    var job =
+      key === "asli"
+        ? hlOriginal().then(function (f) {
+            return saveBlob(base + "." + f.ext, f.blob);
+          })
+        : hlRender(key).then(function (b) {
+            return saveBlob(base + "-" + key.replace(":", "x") + ".jpg", b);
+          });
+    job.catch(function () {
+      toast("Gambar belum bisa dibuat. Coba tombol unduh berkas asli.");
+    });
+  }
+  function initHighlight() {
+    if (!$("#highlight")) return;
+    renderHighlight();
+    $("#hlRatios").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-r]");
+      if (!b) return;
+      hlRatio = b.getAttribute("data-r");
+      hlUpdate();
+    });
+    $("#hlDl").addEventListener("click", function () {
+      hlDownload(false);
+    });
+    $("#hlDlOrig").addEventListener("click", function () {
+      hlDownload(true);
+    });
+    $("#hlPost").addEventListener("click", function () {
+      Reader.openPost(HIGHLIGHT.post);
+    });
+  }
+
+  /* ----- Berita dan artikel (kartu di halaman; isinya dibuka lewat Reader) ----- */
+  var postFilter = "all";
+  function renderBerita() {
+    var all = Reader.postsOf("pemuda"),
+      list = Reader.filt(all, postFilter);
+    $("#postFilters").innerHTML = Reader.chips(all, postFilter);
+    $("#postCount").textContent =
+      list.length + " dari " + all.length + " tulisan";
+    $("#postGrid").innerHTML = list.length
+      ? list
+          .map(function (p, i) {
+            return Reader.card(p, i === 0 && postFilter === "all");
+          })
+          .join("")
+      : '<p class="empty panel" style="grid-column:1/-1">' +
+        (postFilter === "saved"
+          ? "Belum ada tulisan tersimpan. Buka sebuah tulisan lalu pilih Simpan. Penanda hanya tersimpan di perangkat ini."
+          : "Belum ada tulisan pada kategori ini.") +
+        "</p>";
+  }
+  $("#postFilters").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-filter]");
+    if (!b) return;
+    postFilter = b.getAttribute("data-filter");
+    renderBerita();
+    var again = $('#postFilters [data-filter="' + postFilter + '"]');
+    if (again) again.focus();
+  });
+  $("#postGrid").addEventListener("click", function (e) {
+    var c = e.target.closest("[data-post]");
+    if (c) Reader.openPost(c.getAttribute("data-post"));
+  });
+  Reader.onSave(renderBerita);
+
+  /* ----- Renungan ----- */
   var devoDow = wib(Date.now()).dow;
   var weekKey = (function () {
     var p = wib(Date.now()),
@@ -2182,235 +2909,7 @@
     if (b) b.focus();
   });
 
-  /* ===== Tema ===== */
-  var root = document.documentElement;
-  var saved = sGet("kk-theme");
-  if (saved === "light" || saved === "dark")
-    root.setAttribute("data-theme", saved);
-  $("#themeBtn").addEventListener("click", function () {
-    var cur =
-      root.getAttribute("data-theme") ||
-      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    var next = cur === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    sSet("kk-theme", next);
-  });
-
-  /* ===== Navigasi ===== */
-  var menuBtn = $("#menuBtn"),
-    mobileNav = $("#mobileNav");
-  function setMenu(open) {
-    mobileNav.hidden = !open;
-    menuBtn.setAttribute("aria-expanded", String(open));
-    menuBtn.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
-  }
-  menuBtn.addEventListener("click", function () {
-    setMenu(mobileNav.hidden);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !mobileNav.hidden) {
-      setMenu(false);
-      menuBtn.focus();
-    }
-  });
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest('a[href^="#"]');
-    if (!a) return;
-    var id = a.getAttribute("href").slice(1),
-      target = id && document.getElementById(id);
-    if (!target) return;
-    e.preventDefault();
-    setMenu(false);
-    target.scrollIntoView({
-      behavior: reduceMotion ? "auto" : "smooth",
-      block: "start",
-    });
-  });
-  var navLinks = Array.prototype.slice.call(
-    document.querySelectorAll(".nav a, .mobile-nav a.m-link"),
-  );
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          navLinks.forEach(function (a) {
-            if (a.getAttribute("href") === "#" + en.target.id)
-              a.setAttribute("aria-current", "true");
-            else a.removeAttribute("aria-current");
-          });
-        });
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    NAV_SECTIONS.forEach(function (id) {
-      var s = document.getElementById(id);
-      if (s) io.observe(s);
-    });
-  }
-
-  /*==SITE_JS_START==*/
-  /* ===== FOTO LOKAL (hero, berita dan artikel, pengurus) =====
-     Isi "src" dengan nama berkas foto yang diterbitkan bersama situs (mis. 'hero-1.jpg').
-     Selama "src" kosong, situs memakai ilustrasi bawaan. Foto akan dipotong mengisi bingkai;
-     "pos" (opsional, mis. '50% 30%') menentukan bagian foto yang tetap terlihat. "cap" mengganti keterangan. */
-  var PHOTOS = {
-    /* Kolase di beranda: tiga foto, rasio 4:3 */
-    hero: [
-      { src: "galeri/pemuda/hero-1.jpg", pos: "", cap: "KKR Paskah" },
-      { src: "galeri/pemuda/hero-2.jpg", pos: "", cap: "Mini KKR" },
-      { src: "galeri/pemuda/hero-3.jpg", pos: "", cap: "Seminar Valentine" },
-    ],
-    /* Sampul tujuh berita dan artikel, rasio 16:10 */
-    posts: {
-      "natal-pemuda-remaja-2026": {
-        src: "galeri/natal/foto-pr3.jpg",
-        pos: "",
-        cap: "",
-      },
-      "kkr-paskah-pemuda-remaja-2026": {
-        src: "galeri/pemuda/n-kkrpaskahpemudaremaja2026.jpg",
-        pos: "",
-        cap: "",
-      },
-      "mini-kkr-pemuda-remaja": {
-        src: "galeri/pemuda/n-minikkr.jpg",
-        pos: "",
-        cap: "",
-      },
-      "bakti-sosial-sembako": {
-        src: "galeri/pemuda/n-baktisosial.jpg",
-        pos: "",
-        cap: "",
-      },
-      "retret-pemuda": { src: "galeri/pemuda/n-retret.jpg", pos: "", cap: "" },
-      "ibadah-padang-pemuda": {
-        src: "galeri/pemuda/n-ibadahpadang.jpg",
-        pos: "",
-        cap: "",
-      },
-      /*"kebiasaan-baca-alkitab": { src: "", pos: "", cap: "" },
-      "memimpin-komsel-tahun-pertama": { src: "", pos: "", cap: "" },*/
-    },
-    /* Gambar di dalam isi tulisan (satu per tulisan yang punya), rasio 16:9 */
-    figs: {
-      "bakti-sosial-sembako": {
-        src: "galeri/pemuda/n-baktisosial2.jpg",
-        pos: "",
-        cap: "",
-      },
-      "retret-pemuda": { src: "galeri/pemuda/n-retret2.jpg", pos: "", cap: "" },
-    },
-    /* Pengurus, kunci = inisial di lingkaran, foto persegi */
-    team: {
-      JH: "galeri/pemuda/unknown.jpg",
-      FT: "galeri/pemuda/unknown.jpg",
-      ES: "galeri/pemuda/unknown.jpg",
-      RW: "galeri/pemuda/unknown.jpg",
-      FZ: "galeri/pemuda/unknown.jpg",
-      PS: "galeri/pemuda/unknown.jpg",
-      MS: "galeri/pemuda/ms.jpg",
-      PN: "galeri/pemuda/unknown.jpg",
-      EP: "galeri/pemuda/unknown.jpg",
-      YP: "galeri/pemuda/unknown.jpg",
-      CS: "galeri/pemuda/cs.jpg",
-      DM: "galeri/pemuda/unknown.jpg",
-    },
-    /* Gambar di header jendela pembaca (Departemen Pemuda), rasio 16:10 */
-    dept: { src: "galeri/pemuda/youth-header.jpg", pos: "" },
-  };
-  POSTS.forEach(function (p) {
-    var c = PHOTOS.posts[p.id];
-    if (c && c.src) {
-      p.photo = c.src;
-      if (c.pos) p.pos = c.pos;
-      if (c.cap) p.cap = c.cap;
-    }
-    var f = PHOTOS.figs[p.id];
-    if (f && f.src) {
-      for (var i = 0; i < p.body.length; i++) {
-        if (p.body[i].fig) {
-          p.body[i].fig.photo = f.src;
-          if (f.pos) p.body[i].fig.pos = f.pos;
-          if (f.cap) p.body[i].fig.cap = f.cap;
-          break;
-        }
-      }
-    }
-  });
-  if (PHOTOS.dept.src) {
-    DEPTS.pemuda.photo = PHOTOS.dept.src;
-    if (PHOTOS.dept.pos) DEPTS.pemuda.pos = PHOTOS.dept.pos;
-  }
-
-  /* ===== Berita dan artikel (situs Pemuda) ===== */
-  var postFilter = "all";
-  function renderBerita() {
-    var all = Reader.postsOf("pemuda"),
-      list = Reader.filt(all, postFilter);
-    $("#postFilters").innerHTML = Reader.chips(all, postFilter);
-    $("#postCount").textContent =
-      list.length + " dari " + all.length + " tulisan";
-    $("#postGrid").innerHTML = list.length
-      ? list
-          .map(function (p, i) {
-            return Reader.card(p, i === 0 && postFilter === "all");
-          })
-          .join("")
-      : '<p class="empty panel" style="grid-column:1/-1">' +
-        (postFilter === "saved"
-          ? "Belum ada tulisan tersimpan. Buka sebuah tulisan lalu pilih Simpan. Penanda hanya tersimpan di perangkat ini."
-          : "Belum ada tulisan pada kategori ini.") +
-        "</p>";
-  }
-  $("#postFilters").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-filter]");
-    if (!b) return;
-    postFilter = b.getAttribute("data-filter");
-    renderBerita();
-    var again = $('#postFilters [data-filter="' + postFilter + '"]');
-    if (again) again.focus();
-  });
-  $("#postGrid").addEventListener("click", function (e) {
-    var c = e.target.closest("[data-post]");
-    if (c) Reader.openPost(c.getAttribute("data-post"));
-  });
-  Reader.onSave(renderBerita);
-
-  /* ===== Kolase polaroid di beranda ===== */
-  function renderCollage() {
-    var el = $("#collage");
-    if (!el) return;
-    el.innerHTML = [
-      ["cl1", "gunung", "coral"],
-      ["cl2", "musik", "accent"],
-      ["cl3", "bola", "teal"],
-    ]
-      .map(function (s, i) {
-        var h = PHOTOS.hero[i] || {};
-        var pic = h.src
-          ? '<img class="photo" src="' +
-            esc(h.src) +
-            '" alt="' +
-            esc(h.cap) +
-            '" loading="eager" decoding="async"' +
-            (h.pos ? ' style="object-position:' + esc(h.pos) + '"' : "") +
-            ">"
-          : art(s[1], s[2], "");
-        return (
-          '<figure class="cl ' +
-          s[0] +
-          '"><span class="cl-img">' +
-          pic +
-          "</span><figcaption>" +
-          esc(h.cap || "") +
-          "</figcaption></figure>"
-        );
-      })
-      .join("");
-  }
-
-  /* ===== Foto pengurus (menggantikan lingkaran inisial bila ada) ===== */
+  /* ----- Tentang: foto pengurus (menggantikan lingkaran inisial bila ada) ----- */
   function renderTeam() {
     document.querySelectorAll(".team .person").forEach(function (el) {
       var av = el.querySelector(".avatar"),
@@ -2428,84 +2927,9 @@
     });
   }
 
-  /* ===== Stiker waktu ibadah utama (dari data jadwal) ===== */
-  function burstPoints(n, ro, ri) {
-    var pts = [];
-    for (var i = 0; i < n * 2; i++) {
-      var r = i % 2 ? ri : ro,
-        a = -Math.PI / 2 + (i * Math.PI) / n;
-      pts.push(
-        (60 + r * Math.cos(a)).toFixed(1) +
-          "," +
-          (60 + r * Math.sin(a)).toFixed(1),
-      );
-    }
-    return pts.join(" ");
-  }
-  function renderBurst() {
-    var el = $("#burst"),
-      main = SERVICES.filter(HERO_PICK)[6];
-    if (!el || !main) return;
-    el.innerHTML =
-      '<svg viewBox="0 0 120 120" aria-hidden="true"><polygon points="' +
-      burstPoints(14, 57, 47) +
-      '"/></svg>' +
-      '<span class="b-day">' +
-      esc(dayLabel(main.days)) +
-      '</span><b class="b-time">' +
-      main.start +
-      "</b>";
-  }
-
-  /* ===== Pita jadwal berjalan (dari data jadwal) ===== */
-  function renderTape() {
-    var el = $("#tapeTrack");
-    if (!el) return;
-    var group =
-      '<div class="tape-group">' +
-      SORTED.map(function (s) {
-        return (
-          '<span class="tp"><b>' +
-          esc(s.name) +
-          "</b>" +
-          esc(dayLabel(s.days)) +
-          " " +
-          s.start +
-          "</span>"
-        );
-      }).join("") +
-      "</div>";
-    el.innerHTML = group + group;
-  }
-  function initSite() {
-    initGlassNav();
-    renderCollage();
-    renderBurst();
-    renderTape();
-    renderTeam();
-    renderBerita();
-  }
-
-  /* ===== Persembahan: rekening, QRIS, pesan konfirmasi, laporan (data di GIVING, youth_data.js) ===== */
-  var G_MONTHS = [
-    "Januari",
-    "Februari",
-    "Maret",
-    "April",
-    "Mei",
-    "Juni",
-    "Juli",
-    "Agustus",
-    "September",
-    "Oktober",
-    "November",
-    "Desember",
-  ];
+  /* ----- Persembahan: rekening, QRIS, pesan konfirmasi, laporan (data di GIVING, bagian DATA di atas) ----- */
   function rp(n) {
     return "Rp" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  }
-  function pad2(n) {
-    return (n < 10 ? "0" : "") + n;
   }
   function purposeLabel(id) {
     for (var i = 0; i < GIVING.purposes.length; i++) {
@@ -2664,11 +3088,12 @@
 
   /* Unduh QRIS. Penampil artifact tidak mengizinkan tautan unduh biasa, jadi berkas diserahkan lewat kemampuan
      "downloads" (pengunjung diminta konfirmasi). Di luar penampil kemampuan itu tidak ada, dan tautan biasa tetap berjalan. */
-  var dlCap = null;
+  var dlCap = null,
+    dlReady = Promise.resolve();
   function initDownloads() {
     if (!(window.claude && typeof window.claude.use === "function")) return;
     try {
-      window.claude.use("downloads").then(
+      dlReady = window.claude.use("downloads").then(
         function (d) {
           dlCap = d || null;
         },
@@ -2679,6 +3104,35 @@
     } catch (e) {
       dlCap = null;
     }
+  }
+  /* Simpan berkas buatan halaman: lewat kemampuan penampil bila ada, bila tidak lewat tautan unduh biasa (di luar penampil). */
+  function saveBlob(name, blob) {
+    return dlReady.then(function () {
+      if (dlCap)
+        return dlCap.save({ filename: name, data: blob }).then(
+          function () {
+            toast("Gambar disimpan");
+          },
+          function (err) {
+            toast(
+              err && err.code === "declined"
+                ? "Unduhan dibatalkan"
+                : "Unduhan gagal. Coba lagi sebentar lagi.",
+            );
+          },
+        );
+      var url = URL.createObjectURL(blob),
+        a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 4000);
+      toast("Mengunduh " + name);
+    });
   }
   function qrisBlob() {
     var q = GIVING.qris;
@@ -2745,7 +3199,7 @@
   function giveToday() {
     var d = new Date();
     return (
-      d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate())
+      d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
     );
   }
   function buildMsg() {
@@ -2760,17 +3214,17 @@
       dateTxt = date ? Reader.fmt(date) : "[tanggal]",
       lines;
     lines = [
-      "Shalom, saya ingin mengonfirmasi persembahan melalui " +
+      "Shalom, saya ingin mengonfirmasi persembahan lewat " +
         (method === "QRIS" ? "QRIS" : "transfer bank") +
         " untuk " +
         GIVING.org +
         ".",
       "",
-      "Nama: " + (name || "NN"),
+      "Nama: " + (name || "Tanpa nama"),
       "Tujuan: " + purpose,
       "Jumlah: " + amtTxt,
       "Tanggal transfer: " + dateTxt,
-      "Metode: " + method,
+      "Cara membayar: " + method,
     ];
     if (ref) lines.push("No. referensi: " + ref);
     if (note) lines.push("Catatan: " + note);
@@ -2809,8 +3263,8 @@
     return true;
   }
   function initConfirm() {
-    var root = $("#giveConfirm");
-    if (!root) return;
+    var box = $("#giveConfirm");
+    if (!box) return;
     $("#gvPurpose").innerHTML = GIVING.purposes
       .map(function (p) {
         return (
@@ -2863,7 +3317,7 @@
     $("#gvForm").addEventListener("submit", function (e) {
       e.preventDefault();
     });
-    root.addEventListener("click", function (e) {
+    box.addEventListener("click", function (e) {
       if (e.target.closest("#gvCopy")) {
         if (!needAmount()) copyText($("#gvMsg").textContent, "Pesan");
         return;
@@ -2890,7 +3344,7 @@
   }
   function periodLabel(p) {
     var a = p.split("-");
-    return G_MONTHS[+a[1] - 1] + " " + a[0];
+    return MONTHS[+a[1] - 1] + " " + a[0];
   }
   function entriesOf(p) {
     var perDay = {},
@@ -2903,7 +3357,7 @@
         k: e[1],
         m: e[2],
         a: e[3],
-        code: "T" + e[0].slice(2).replace(/-/g, "") + "-" + pad2(perDay[e[0]]),
+        code: "T" + e[0].slice(2).replace(/-/g, "") + "-" + pad(perDay[e[0]]),
       });
     });
     return out.sort(function (x, y) {
@@ -3117,30 +3571,22 @@
     Object.keys(names).forEach(function (k) {
       if (isSample(k)) parts.push(names[k]);
     });
-    /*$("#giveSample").hidden = !parts.length;
+    $("#giveSample").hidden = !parts.length;
     $("#giveSampleTxt").textContent = parts.length
-      ? "Mohon pastikan nomor rekening, nama penerima yang tampil pada aplikasi keuangan anda sesuai dengan informasi yang tertera."
-      : "";*/
+      ? "Bagian ini masih memakai data contoh: " +
+        parts.join(", ") +
+        ". Ganti dengan data resmi sebelum situs dibagikan."
+      : "";
     renderBanks();
     renderQris();
-    initDownloads();
     initConfirm();
     initReport();
     $("#giveQris").addEventListener("click", function (e) {
       if (e.target.closest("#qrisDl")) saveQris(e);
     });
   }
-  function initSite() {
-    initGlassNav();
-    renderCollage();
-    renderBurst();
-    renderTape();
-    renderTeam();
-    renderBerita();
-    initGiving();
-  }
 
-  /* ===== Pop up informasi ===== */
+  /* ----- Pop up informasi (tampil setiap kali situs dibuka) ----- */
   function initPopup() {
     var dlg = $("#popup");
     if (!dlg || !POPUP || !POPUP.aktif || !POPUP.item || !POPUP.item.length)
@@ -3175,162 +3621,22 @@
     document.documentElement.classList.add("modal-open");
     $("#popScroll").scrollTop = 0;
   }
-
-  /* ===== Kop liquid glass: lensa pada tautan aktif, kilap mengikuti kursor, nada kaca mengikuti latar ===== */
-  function initGlassNav() {
-    var header = $(".site-header"),
-      pill = $(".header-inner"),
-      nav = $(".nav"),
-      lens = $(".nav-lens");
-    if (!header || !pill) return;
-    /* Filter SVG pada backdrop hanya andal di Chromium; peramban lain tetap memakai kaca biasa */
-    var uad = navigator.userAgentData;
-    if (
-      uad
-        ? uad.brands.some(function (x) {
-            return /Chromium/.test(x.brand);
-          })
-        : !!window.chrome
-    )
-      document.documentElement.classList.add("lg-refract");
-
-    /* Lensa: bergeser ke tautan yang sedang aktif */
-    var placed = false;
-    function place() {
-      if (!nav || !lens) return;
-      var cur = nav.querySelector('a[aria-current="true"]');
-      if (!cur || !nav.offsetWidth) {
-        nav.classList.remove("has-lens");
-        placed = false;
-        return;
-      }
-      if (!placed) lens.style.transition = "none";
-      lens.style.setProperty("--lx", cur.offsetLeft + "px");
-      lens.style.setProperty("--lw", cur.offsetWidth + "px");
-      nav.classList.add("has-lens");
-      if (!placed) {
-        void lens.offsetWidth;
-        lens.style.transition = "";
-        placed = true;
-      }
-    }
-    if (nav && lens) {
-      if ("MutationObserver" in window)
-        new MutationObserver(place).observe(nav, {
-          attributes: true,
-          subtree: true,
-          attributeFilter: ["aria-current"],
-        });
-      if ("ResizeObserver" in window) new ResizeObserver(place).observe(nav);
-      else window.addEventListener("resize", place);
-      if (document.fonts && document.fonts.ready)
-        document.fonts.ready.then(place);
-      place();
-    }
-
-    /* Kilap yang mengikuti kursor (hanya perangkat dengan kursor halus) */
-    if (
-      window.matchMedia &&
-      matchMedia("(hover: hover) and (pointer: fine)").matches
-    ) {
-      pill.addEventListener("pointermove", function (e) {
-        pill.style.setProperty(
-          "--mx",
-          Math.round(e.clientX - pill.getBoundingClientRect().left) + "px",
-        );
-      });
-    }
-
-    /* Nada kaca: membaca warna latar yang lewat di bawah kop. Latar gelap membuat kaca gelap dengan teks terang,
-       latar terang membuat kaca terang dengan teks gelap. Ada histeresis agar tidak berkedip di batasnya. */
-    function lum(c) {
-      function f(v) {
-        v /= 255;
-        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-      }
-      return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
-    }
-    function parse(s) {
-      var m = s.match(/-?\d*\.?\d+(?:e-?\d+)?/g);
-      if (!m || m.length < 3) return null;
-      var v = m.map(Number),
-        k = s.indexOf("color(") === 0 ? 255 : 1;
-      return {
-        c: [v[0] * k, v[1] * k, v[2] * k],
-        a: v.length > 3 ? v[3] : 1,
-      };
-    }
-    function under() {
-      var r = pill.getBoundingClientRect(),
-        y = r.top + r.height / 2,
-        sum = 0,
-        n = 0;
-      [0.08, 0.22, 0.36, 0.5, 0.64, 0.78, 0.92].forEach(function (f) {
-        var els = document.elementsFromPoint(r.left + r.width * f, y);
-        for (var i = 0; i < els.length; i++) {
-          var el = els[i];
-          if (header.contains(el)) continue;
-          if (/^(IMG|VIDEO|CANVAS|PICTURE)$/.test(el.tagName)) {
-            sum += 0.4;
-            n++;
-            return;
-          }
-          var cs = getComputedStyle(el),
-            bg = parse(cs.backgroundColor);
-          if (bg && bg.a > 0.6) {
-            sum += lum(bg.c);
-            n++;
-            return;
-          }
-          if (cs.backgroundImage !== "none") {
-            sum += 0.4;
-            n++;
-            return;
-          }
-        }
-      });
-      return n ? sum / n : null;
-    }
-    var tone = null,
-      timer = 0;
-    function update() {
-      timer = 0;
-      if (document.querySelector("dialog[open]")) return;
-      var v = under();
-      if (v === null) return;
-      var next = tone;
-      if (v < 0.26) next = "dark";
-      else if (v > 0.4) next = "light";
-      if (next && next !== tone) {
-        tone = next;
-        header.setAttribute("data-tone", next);
-      }
-    }
-    function queue() {
-      if (!timer) timer = setTimeout(update, 90);
-    }
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    /* Ganti tema: warna latar berubah, hitung ulang */
-    if ("MutationObserver" in window)
-      new MutationObserver(function () {
-        setTimeout(update, 60);
-      }).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["data-theme"],
-      });
-    if (window.matchMedia) {
-      var mq = matchMedia("(prefers-color-scheme: dark)");
-      if (mq.addEventListener)
-        mq.addEventListener("change", function () {
-          setTimeout(update, 60);
-        });
-    }
-    update();
-  }
   /*==SITE_JS_END==*/
 
-  /* ===== Jalankan ===== */
+  /* Inisialisasi bagian situs, dipanggil sekali saat memuat. Urutannya sengaja dipertahankan. */
+  function initSite() {
+    initGlassNav();
+    initDownloads();
+    renderCollage();
+    renderBurst();
+    renderTape();
+    renderTeam();
+    renderBerita();
+    initHighlight();
+    initGiving();
+  }
+
+  /* ----- Pendengar global dan perulangan waktu ----- */
   function refresh() {
     var now = Date.now();
     renderToday(now);
@@ -3345,8 +3651,12 @@
   initSite();
   Reader.fromHash();
   initPopup();
-  setInterval(tick, 1000);
-  setInterval(refresh, 60000);
+  setInterval(function () {
+    if (!document.hidden) tick();
+  }, 1000);
+  setInterval(function () {
+    if (!document.hidden) refresh();
+  }, 60000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) {
       refresh();

@@ -27,7 +27,7 @@
   };
 
   var FLYER = {
-    src: "galeri/natal/flyer-pr.png",
+    src: "galeri/natal/flyer-pr.jpg",
     alt: "Flyer undangan Natal Pemuda 2026: The Exit Way, 1 Korintus 10:13, 11 Desember 2026 pukul 17.00 WIB",
     file: "Flyer-Natal-Pemuda-2026",
   };

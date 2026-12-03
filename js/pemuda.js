@@ -278,7 +278,7 @@
     tag: "Soon!",
     title: "Natal Pemuda-Remaja 2026 “The Exit Way”",
     text: "”The Exit Way” adalah pergumulan pengurus melihat fenomena yang sedang terjadi diantara kita para pemuda dan remaja sebagai orang percaya yang hidup di tengah dunia yang semakin hari semakin jahat, dan melalui pergumulan ini kiranya tema natal ”The Exit Way” menguatkan, dan meneguhkan kita dalam menghadapi berbagai persoalan hidup kita. - Natal Pemuda-Remaja 2026. Datang lebih awal karena tempat duduk terbatas.",
-    src: "galeri/pemuda/highlight.jpg",
+    src: "galeri/natal/flyer-pr.jpg",
     alt: "Flyer Natal Pemuda-Remaja 2026",
     pos: "50% 50%",
     ratio: "4:5",

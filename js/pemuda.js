@@ -2326,67 +2326,6 @@
       }).join("") +
       "</div>";
     el.innerHTML = group + group;
-    runTape(el);
-  }
-  /* Pita digerakkan lewat Web Animations API dengan jarak dalam piksel (satu lebar grup), bukan keyframe CSS
-     translateX(-50%) yang bergantung pada ukuran kotak. Bila ukuran kotak berubah tepat saat animasi dimulai,
-     Chrome kadang menyimpan jarak lama sehingga isi nyaris diam sampai halaman dimuat ulang (terjadi pada marquee
-     situs Natal Pemuda). Perilaku lain tetap: jeda saat kursor di atas pita, mati saat memilih kurangi gerakan. */
-  function runTape(track) {
-    var group = track.firstElementChild,
-      tape = track.parentNode;
-    if (!group || !track.animate) return;
-    var mql = window.matchMedia
-      ? matchMedia("(prefers-reduced-motion: reduce)")
-      : null;
-    var anim = null,
-      w = 0;
-    function run(at) {
-      if (anim) anim.cancel();
-      anim = track.animate(
-        [
-          { transform: "translateX(0)" },
-          { transform: "translateX(" + -w + "px)" },
-        ],
-        { duration: 46000, iterations: Infinity, easing: "linear" },
-      );
-      if (at) anim.currentTime = at;
-      if (tape.matches(":hover")) anim.pause();
-    }
-    function sync() {
-      if (mql && mql.matches) {
-        if (anim) {
-          anim.cancel();
-          anim = null;
-        }
-      } else if (!anim && w) run(0);
-    }
-    function fit(entries) {
-      var nw = entries
-        ? entries[entries.length - 1].contentRect.width
-        : group.offsetWidth;
-      if (!nw || Math.abs(nw - w) <= 0.5) return;
-      w = nw;
-      if (anim) run(anim.currentTime);
-      else sync();
-    }
-    tape.addEventListener("mouseenter", function () {
-      if (anim) anim.pause();
-    });
-    tape.addEventListener("mouseleave", function () {
-      if (anim) anim.play();
-    });
-    if (mql) {
-      if (mql.addEventListener) mql.addEventListener("change", sync);
-      else if (mql.addListener) mql.addListener(sync);
-    }
-    if (window.ResizeObserver) new ResizeObserver(fit).observe(group);
-    else {
-      fit();
-      window.addEventListener("resize", function () {
-        fit();
-      });
-    }
   }
 
   /* ----- Jadwal dan Kegiatan: chip penyaring bersama ----- */

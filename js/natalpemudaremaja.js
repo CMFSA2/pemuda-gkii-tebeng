@@ -434,7 +434,7 @@
   }
   function inviteText() {
     return [
-      "Shalom! Mari join bareng di " + evName + " (" + EVENT.dept + ").",
+      "Halo! Kamu diundang ke " + evName + " (" + EVENT.dept + ").",
       "",
       '"' + EVENT.theme + '" (' + EVENT.verse + ")",
       dateLong + ", pukul " + timeStart,
@@ -443,7 +443,7 @@
       EVENT.url
         ? "Flyer dan info lengkap: " + EVENT.url
         : "Flyer ada di chat ini.",
-      "Kuy join bareng!",
+      "Datang ya!",
     ].join("\n");
   }
   function initActions() {
@@ -561,6 +561,55 @@
     }
     tick();
     setInterval(tick, 1000);
+  }
+
+  /* ============================================================
+     Marquee
+     Digerakkan lewat Web Animations API setelah teks terisi, dengan jarak dalam piksel (satu lebar set).
+     Animasi CSS translateX(-50%) bergantung pada ukuran kotaknya. Pada muat pertama kotak itu masih kosong
+     ketika animasi dimulai (teks baru diisi saat DOMContentLoaded), dan Chrome kadang menyimpan jarak lama
+     itu, sehingga teks nyaris diam sampai halaman dimuat ulang. Jarak piksel tidak bergantung pada ukuran kotak.
+     ============================================================ */
+  function initMarquee() {
+    var track = $(".marquee"),
+      set = $(".marquee-set");
+    if (!track || !set || !track.animate) return;
+    var mql = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+    var anim = null,
+      w = 0;
+    function run(at) {
+      if (anim) anim.cancel();
+      w = set.getBoundingClientRect().width;
+      anim = track.animate(
+        [
+          { transform: "translateX(0)" },
+          { transform: "translateX(" + -w + "px)" },
+        ],
+        { duration: 36000, iterations: Infinity, easing: "linear" },
+      );
+      if (at) anim.currentTime = at;
+    }
+    function sync() {
+      if (mql && mql.matches) {
+        if (anim) {
+          anim.cancel();
+          anim = null;
+        }
+      } else if (!anim) run(0);
+    }
+    function fit() {
+      if (anim && Math.abs(set.getBoundingClientRect().width - w) > 0.5)
+        run(anim.currentTime);
+    }
+    sync();
+    if (mql) {
+      if (mql.addEventListener) mql.addEventListener("change", sync);
+      else if (mql.addListener) mql.addListener(sync);
+    }
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(set);
+    else window.addEventListener("resize", fit);
   }
 
   /* ============================================================

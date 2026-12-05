@@ -25,34 +25,13 @@
     <a class="skip-link" href="#jadwal">Lewati ke konten</a>
 
     <svg
+      id="lgDefs"
       width="0"
       height="0"
       style="position: absolute"
       aria-hidden="true"
       focusable="false"
-    >
-      <filter
-        id="lgLens"
-        x="0"
-        y="0"
-        width="100%"
-        height="100%"
-        color-interpolation-filters="sRGB"
-      >
-        <feImage
-          href="data:image/png;base64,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"
-          preserveAspectRatio="none"
-          result="map"
-        />
-        <feDisplacementMap
-          in="SourceGraphic"
-          in2="map"
-          scale="30"
-          xChannelSelector="R"
-          yChannelSelector="G"
-        />
-      </filter>
-    </svg>
+    ></svg>
 
     <header class="site-header">
       <div class="wrap header-inner">

@@ -1913,26 +1913,215 @@
     });
   }
 
-  /* ----- Kop: liquid glass, lensa pada tautan aktif, kilap mengikuti kursor, nada kaca mengikuti latar ----- */
+  /* ----- Kop: liquid glass. Gelembung kaca pada tautan aktif, pembiasan tepi kaca (Chromium), kilap mengikuti kursor, nada kaca mengikuti latar ----- */
   function initGlassNav() {
     var header = $(".site-header"),
       pill = $(".header-inner"),
       nav = $(".nav"),
-      lens = $(".nav-lens");
+      lens = $(".nav-lens"),
+      sheet = $("#mobileNav");
     if (!header || !pill) return;
-    /* Filter SVG pada backdrop hanya andal di Chromium; peramban lain tetap memakai kaca biasa */
+
+    /* Pembiasan tepi kaca. Filter SVG pada backdrop hanya andal di Chromium; peramban lain tetap memakai kaca bening biasa
+       (kabut tipis, tepi bercahaya, bayangan). Peta pergeseran dibuat dengan kanvas sesuai ukuran asli tiap elemen, jadi tebal
+       tepi yang membias sama di kop selebar apa pun. Filter baru dipakai setelah petanya siap supaya tidak ada pergeseran semu. */
+    var fit = {
+      glass: function () {},
+      bubble: function () {},
+      sheet: function () {},
+    };
     var uad = navigator.userAgentData;
     if (
-      uad
+      (uad
         ? uad.brands.some(function (x) {
             return /Chromium/.test(x.brand);
           })
-        : !!window.chrome
-    )
-      document.documentElement.classList.add("lg-refract");
+        : !!window.chrome) &&
+      document.getElementById("lgDefs")
+    ) {
+      try {
+        fit = refraction();
+      } catch (e) {
+        /* tanpa pembiasan */
+      }
+    }
+    function refraction() {
+      var defs = document.getElementById("lgDefs"),
+        last = {},
+        on = false;
+      var DM =
+        '<feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G" result="';
+      function cm(n, v) {
+        return (
+          '<feColorMatrix in="d' +
+          n +
+          '" type="matrix" values="' +
+          v +
+          '" result="c' +
+          n +
+          '"/>'
+        );
+      }
+      /* Tiga lintasan pergeseran dengan kekuatan sedikit berbeda untuk merah, hijau, dan biru: warna terpisah tipis di tepi (dispersi) */
+      function filt(id) {
+        return (
+          '<filter id="' +
+          id +
+          '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+          '<feImage preserveAspectRatio="none" result="m"/>' +
+          DM +
+          'd1"/>' +
+          cm(1, "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0") +
+          DM +
+          'd2"/>' +
+          cm(2, "0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0") +
+          DM +
+          'd3"/>' +
+          cm(3, "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0") +
+          '<feBlend in="c1" in2="c2" mode="screen" result="rg"/><feBlend in="rg" in2="c3" mode="screen"/></filter>'
+        );
+      }
+      /* Di dekat tepi, tiap piksel mengambil isi dari arah dalam bentuk (normal ke dalam), makin kuat makin dekat tepi.
+         R dan G menyandikan arah dan besar pergeseran; 128 berarti tidak bergeser. */
+      function map(w, h, rad, T) {
+        var c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        var ctx = c.getContext("2d");
+        if (!ctx) return null;
+        var im = ctx.createImageData(w, h),
+          d = im.data,
+          r = Math.min(rad, w / 2, h / 2),
+          x,
+          y;
+        for (y = 0; y < h; y++) {
+          for (x = 0; x < w; x++) {
+            var px = x + 0.5,
+              py = y + 0.5,
+              cx = Math.min(Math.max(px, r), w - r),
+              cy = Math.min(Math.max(py, r), h - r);
+            var vx = cx - px,
+              vy = cy - py,
+              out = Math.sqrt(vx * vx + vy * vy),
+              dist = r - out,
+              i = (y * w + x) * 4,
+              ux = 0,
+              uy = 0;
+            if (out > 1e-6 && dist < T) {
+              var t = Math.max(dist, 0) / T,
+                m = Math.pow(1 - t, 2.1);
+              ux = (vx / out) * m;
+              uy = (vy / out) * m;
+            }
+            d[i] = Math.round(127.5 + 127.5 * ux);
+            d[i + 1] = Math.round(127.5 + 127.5 * uy);
+            d[i + 2] = 128;
+            d[i + 3] = 255;
+          }
+        }
+        ctx.putImageData(im, 0, 0);
+        return c;
+      }
+      defs.innerHTML = filt("lgGlass") + filt("lgBubble") + filt("lgSheet");
+      /* Peta dipasang ke filter hanya setelah terbukti bisa dimuat sebagai gambar (jika gambar data: diblokir, tidak ada pembiasan sama
+         sekali dan kaca tetap tampil bening lewat CSS). Skala pergeseran baru diisi bersamaan dengan petanya; sebelum itu skalanya 0. */
+      var seq = {};
+      function apply(id, w, h, rad, T, D, ca, done) {
+        var c = map(w, h, rad, T);
+        if (!c) return;
+        var u = c.toDataURL("image/png"),
+          im = new Image(),
+          n = (seq[id] = (seq[id] || 0) + 1);
+        im.onload = function () {
+          if (seq[id] !== n) return; /* sudah ada peta yang lebih baru */
+          var f = defs.querySelector("#" + id),
+            dm = f.querySelectorAll("feDisplacementMap"),
+            s = 2 * D;
+          f.querySelector("feImage").setAttribute("href", u);
+          dm[0].setAttribute("scale", (s * (1 + ca)).toFixed(2));
+          dm[1].setAttribute("scale", s.toFixed(2));
+          dm[2].setAttribute("scale", (s * (1 - ca)).toFixed(2));
+          if (done) done();
+        };
+        im.src = u;
+      }
+      return {
+        glass: function () {
+          var w = pill.offsetWidth,
+            h = pill.offsetHeight;
+          if (!w || !h || (last.g && last.g[0] === w && last.g[1] === h))
+            return;
+          last.g = [w, h];
+          apply(
+            "lgGlass",
+            w,
+            h,
+            h / 2,
+            Math.min(20, h * 0.34),
+            Math.min(12, h * 0.2),
+            0.07,
+            function () {
+              if (!on) {
+                on = true;
+                document.documentElement.classList.add("lg-refract");
+              }
+            },
+          );
+        },
+        bubble: function (w, h) {
+          if (!w || !h || (last.b && last.b[0] === w && last.b[1] === h))
+            return;
+          last.b = [w, h];
+          apply(
+            "lgBubble",
+            w,
+            h,
+            h / 2,
+            Math.min(13, h * 0.34),
+            Math.min(8, h * 0.2),
+            0.06,
+          );
+        },
+        sheet: function () {
+          if (!sheet || sheet.hidden) return;
+          var w = sheet.offsetWidth,
+            h = sheet.offsetHeight;
+          if (!w || !h || (last.s && last.s[0] === w && last.s[1] === h))
+            return;
+          last.s = [w, h];
+          apply("lgSheet", w, h, 28, 22, 12, 0.07);
+        },
+      };
+    }
+    if ("ResizeObserver" in window) {
+      var rt = 0,
+        ro = new ResizeObserver(function () {
+          clearTimeout(rt);
+          rt = setTimeout(function () {
+            fit.glass();
+            fit.sheet();
+          }, 60);
+        });
+      ro.observe(pill);
+      if (sheet) ro.observe(sheet);
+    } else
+      window.addEventListener("resize", function () {
+        fit.glass();
+        fit.sheet();
+      });
+    if (sheet && "MutationObserver" in window)
+      new MutationObserver(function () {
+        fit.sheet();
+      }).observe(sheet, {
+        attributes: true,
+        attributeFilter: ["hidden"],
+      });
+    fit.glass();
 
-    /* Lensa: bergeser ke tautan yang sedang aktif */
-    var placed = false;
+    /* Gelembung kaca: pindah ke tautan yang sedang aktif. Tepi depan melesat lebih dulu dan tepi belakang menyusul
+       (waktunya diatur CSS menurut arah), sehingga gelembung memanjang lalu menyusut seperti tetesan. */
+    var placed = false,
+      lastL = 0;
     function place() {
       if (!nav || !lens) return;
       var cur = nav.querySelector('a[aria-current="true"]');
@@ -1941,15 +2130,21 @@
         placed = false;
         return;
       }
+      var l = cur.offsetLeft,
+        w = cur.offsetWidth,
+        r = nav.offsetWidth - l - w;
       if (!placed) lens.style.transition = "none";
-      lens.style.setProperty("--lx", cur.offsetLeft + "px");
-      lens.style.setProperty("--lw", cur.offsetWidth + "px");
+      else if (l !== lastL) nav.setAttribute("data-dir", l > lastL ? "r" : "l");
+      lens.style.setProperty("--l", l + "px");
+      lens.style.setProperty("--r", r + "px");
+      lastL = l;
       nav.classList.add("has-lens");
       if (!placed) {
         void lens.offsetWidth;
         lens.style.transition = "";
         placed = true;
       }
+      fit.bubble(w, nav.offsetHeight);
     }
     if (nav && lens) {
       if ("MutationObserver" in window)

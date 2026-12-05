@@ -2290,7 +2290,7 @@
       rel + ", " + o.d + " " + MONTHS_SHORT[o.mo] + " · " + s.start + " WIB",
     );
     setText(els.place, s.place + ". " + s.note);
-    setText(els.label, isLive ? "Selesai dalam" : HERO_LABEL);
+    setText(els.label, isLive ? "Status" : HERO_LABEL);
     els.live.hidden = !isLive;
     var ms = Math.max(0, (isLive ? o.end : o.start) - now);
     var sec = Math.floor(ms / 1000);

@@ -2502,25 +2502,104 @@
     });
   }
 
-  /* ----- Pita jadwal berjalan (dari data jadwal) ----- */
-  function renderTape() {
-    var el = $("#tapeTrack");
-    if (!el) return;
-    var group =
-      '<div class="tape-group">' +
-      SORTED.map(function (s) {
-        return (
-          '<span class="tp"><b>' +
-          esc(s.name) +
-          "</b>" +
-          esc(dayLabel(s.days)) +
-          " " +
-          s.start +
-          "</span>"
-        );
-      }).join("") +
-      "</div>";
-    el.innerHTML = group + group;
+  /* Pita digerakkan lewat Web Animations API dengan jarak dalam piksel (satu lebar grup), bukan keyframe CSS
+     translateX(-50%) yang bergantung pada ukuran kotak. Bila ukuran kotak berubah tepat saat animasi dimulai,
+     Chrome kadang menyimpan jarak lama sehingga isi nyaris diam sampai halaman dimuat ulang (terjadi pada marquee
+     situs Natal Pemuda). Jeda saat disorot hanya berlaku untuk kursor sungguhan (mouse atau pena). Di layar sentuh
+     satu ketukan memicu mouseenter dan :hover yang menempel sampai pengguna mengetuk di tempat lain, sehingga pita
+     berhenti di ponsel; karena itu sentuhan diabaikan. Pita tetap diam bila pengguna memilih kurangi gerakan. */
+  function runTape(track) {
+    var group = track.firstElementChild,
+      tape = track.parentNode;
+    if (!group || !track.animate) return;
+    var mql = window.matchMedia
+      ? matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+    var hov = window.matchMedia ? matchMedia("(hover: hover)") : null;
+    var anim = null,
+      w = 0,
+      hovered = !!(hov && hov.matches && tape.matches(":hover"));
+    function run(at) {
+      if (anim) anim.cancel();
+      anim = track.animate(
+        [
+          { transform: "translateX(0)" },
+          { transform: "translateX(" + -w + "px)" },
+        ],
+        { duration: 46000, iterations: Infinity, easing: "linear" },
+      );
+      if (at) anim.currentTime = at;
+      if (hovered) anim.pause();
+    }
+    function sync() {
+      if (mql && mql.matches) {
+        if (anim) {
+          anim.cancel();
+          anim = null;
+        }
+      } else if (!anim && w) run(0);
+    }
+    function fit(entries) {
+      var nw = entries
+        ? entries[entries.length - 1].contentRect.width
+        : group.offsetWidth;
+      if (!nw || Math.abs(nw - w) <= 0.5) return;
+      w = nw;
+      if (anim) run(anim.currentTime);
+      else sync();
+    }
+    function hover(on) {
+      hovered = on;
+      if (anim) {
+        if (on) anim.pause();
+        else anim.play();
+      }
+    }
+    /* Jaga-jaga: setelah halaman kembali dari latar belakang atau dari cache maju-mundur, animasi dibuat ulang di posisi
+       yang sama. Itu menjalankan lagi pita yang berhenti dan menyegarkan animasi yang menurut API "berjalan" tetapi tidak
+       lagi tampak bergerak di sebagian peramban ponsel. Jeda kursor tetap dihormati oleh run(). */
+    function wake() {
+      var at = anim && anim.currentTime;
+      if (anim && at != null) run(at);
+    }
+    if (window.PointerEvent) {
+      tape.addEventListener("pointerenter", function (e) {
+        if (e.pointerType !== "touch") hover(true);
+      });
+      tape.addEventListener("pointerleave", function (e) {
+        if (e.pointerType !== "touch") hover(false);
+      });
+      /* Sentuhan di mana pun berarti pengguna sedang memakai jari: lepaskan jeda kursor yang mungkin tersisa. */
+      document.addEventListener(
+        "pointerdown",
+        function (e) {
+          if (e.pointerType === "touch" && hovered) hover(false);
+        },
+        true,
+      );
+    } else if (hov && hov.matches) {
+      tape.addEventListener("mouseenter", function () {
+        hover(true);
+      });
+      tape.addEventListener("mouseleave", function () {
+        hover(false);
+      });
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) wake();
+    });
+    window.addEventListener("pageshow", wake);
+    if (mql) {
+      if (mql.addEventListener) mql.addEventListener("change", sync);
+      else if (mql.addListener) mql.addListener(sync);
+    }
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(group);
+    else {
+      fit();
+      window.addEventListener("resize", function () {
+        fit();
+      });
+    }
   }
 
   /* ----- Jadwal dan Kegiatan: chip penyaring bersama ----- */

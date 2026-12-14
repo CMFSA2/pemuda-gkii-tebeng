@@ -379,8 +379,8 @@
       links: [
         { label: "Website Natal", href: "natalpemudaremaja.html" },
         {
-          label: "Cari lokasi di peta",
-          href: "",
+          label: "Dokumentasi Foto",
+          href: "https://drive.google.com/drive/folders/16bG3iYuc7yYQqTycoZraQqrpTD_c6MOB?usp=sharing",
         },
       ],
       body: [

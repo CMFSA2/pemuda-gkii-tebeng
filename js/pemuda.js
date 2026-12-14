@@ -2502,6 +2502,28 @@
     });
   }
 
+  /* ----- Pita jadwal berjalan (dari data jadwal) ----- */
+  function renderTape() {
+    var el = $("#tapeTrack");
+    if (!el) return;
+    var group =
+      '<div class="tape-group">' +
+      SORTED.map(function (s) {
+        return (
+          '<span class="tp"><b>' +
+          esc(s.name) +
+          "</b>" +
+          esc(dayLabel(s.days)) +
+          " " +
+          s.start +
+          "</span>"
+        );
+      }).join("") +
+      "</div>";
+    el.innerHTML = group + group;
+    runTape(el);
+  }
+
   /* Pita digerakkan lewat Web Animations API dengan jarak dalam piksel (satu lebar grup), bukan keyframe CSS
      translateX(-50%) yang bergantung pada ukuran kotak. Bila ukuran kotak berubah tepat saat animasi dimulai,
      Chrome kadang menyimpan jarak lama sehingga isi nyaris diam sampai halaman dimuat ulang (terjadi pada marquee

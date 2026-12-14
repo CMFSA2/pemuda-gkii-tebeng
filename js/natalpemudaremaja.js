@@ -65,14 +65,6 @@
       pos: "50% 75%",
     },
     {
-      type: "video",
-      src: ["galeri/natal/vid-pr2.mp4", "galeri/natal/vid-pr2.webm"],
-      poster: "galeri/natal/vid-pr2.jpg",
-      alt: "Video highlight: Foto bersama panitia kkr",
-      cap: "",
-      meta: "",
-    },
-    {
       type: "image",
       src: "galeri/natal/foto-pr3.jpg",
       alt: "Mangkuk stainless berisi makanan dan sepiring donat di sampingnya",
@@ -80,6 +72,14 @@
       meta: "",
       fit: "cover",
       pos: "50% 65%",
+    },
+    {
+      type: "video",
+      src: ["galeri/natal/vid-pr2.mp4", "galeri/natal/vid-pr2.webm"],
+      poster: "galeri/natal/vid-pr2.jpg",
+      alt: "Video highlight: Foto bersama panitia kkr",
+      cap: "",
+      meta: "",
     },
   ];
 

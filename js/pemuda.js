@@ -871,7 +871,7 @@
     /* Kolase di beranda: tiga foto, rasio 4:3 */
     hero: [
       { src: "galeri/pemuda/hero-1.jpg", pos: "", cap: "KKR Paskah" },
-      { src: "galeri/pemuda/hero-2.jpg", pos: "", cap: "Mini KKR" },
+      { src: "galeri/pemuda/hero-2.jpg", pos: "", cap: "Natal 2026" },
       { src: "galeri/pemuda/hero-3.jpg", pos: "", cap: "Seminar Valentine" },
     ],
     /* Sampul tujuh berita dan artikel, rasio 16:10 */
